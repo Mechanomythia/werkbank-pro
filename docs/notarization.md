@@ -79,7 +79,7 @@ Sparkle downloads the feed and the zip without signing in, so auto-update works 
 
 ## 6. Run it
 
-Open a pull request to build, or publish a release: Actions → build → Run workflow, with `release_version` set (for example `0.1.0`). Releases are made only this way; pushing a tag does nothing.
+Open a pull request to build. Every merge to main publishes a release, `v0.1.<run number>`. To publish a version of your choosing: Actions → build → Run workflow, with `release_version` set (for example `0.2.0`). Pushing a tag does nothing.
 
 In the `macOS app` job you should see:
 
