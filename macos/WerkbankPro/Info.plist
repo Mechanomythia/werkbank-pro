@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleName</key><string>Werkbank PRO</string>
+	<key>CFBundleDisplayName</key><string>Werkbank PRO</string>
+	<key>CFBundleIdentifier</key><string>com.mechanomythia.werkbank-pro</string>
+	<key>CFBundleExecutable</key><string>WerkbankPro</string>
+	<key>CFBundleIconFile</key><string>AppIcon</string>
+	<key>CFBundleIconName</key><string>AppIcon</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleShortVersionString</key><string>__VERSION__</string>
+	<key>CFBundleVersion</key><string>__BUILD__</string>
+	<key>LSMinimumSystemVersion</key><string>14.0</string>
+	<key>NSHighResolutionCapable</key><true/>
+	<!-- Sparkle auto-update. SUPublicEDKey is added at build time from the signing secret. -->
+	<key>SUFeedURL</key><string>https://github.com/Mechanomythia/werkbank-pro/releases/latest/download/appcast.xml</string>
+	<key>SUEnableAutomaticChecks</key><true/>
+	<key>SUAutomaticallyUpdate</key><true/>
+	<key>SUScheduledCheckInterval</key><integer>21600</integer>
+	<key>NSHumanReadableCopyright</key><string>Mechanomythia</string>
+</dict>
+</plist>
