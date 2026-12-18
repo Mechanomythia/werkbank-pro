@@ -5,8 +5,7 @@ final class LinkPolicyTests: XCTestCase {
     private func d(_ s: String) -> LinkDecision { linkDecision(for: URL(string: s)!) }
 
     func testAllowedHostsStayInside() {
-        for h in ["werkbank.hyad.app", "hyad.app", "platform.hyad.app", "claude.ai",
-                  "accounts.google.com", "appleid.apple.com", "auth.hyad.app"] {
+        for h in ["werkbank.hyad.app", "hyad.app", "platform.hyad.app", "claude.ai", "auth.hyad.app"] {
             XCTAssertEqual(d("https://\(h)/x?y=1"), .inside, h)
         }
         XCTAssertEqual(d("https://Claude.AI/chat"), .inside)
@@ -14,12 +13,13 @@ final class LinkPolicyTests: XCTestCase {
 
     func testSignInFlowStaysInside() {
         for u in ["https://auth.hyad.app/portal/authorize?app=werkbank&return=%2F&state=x",
-                  "https://platform.hyad.app/sign-in?next=x",
-                  "https://github.com/login/oauth/authorize?client_id=x", "https://github.com/login",
-                  "https://github.com/session", "https://github.com/sessions/two-factor/app"] {
+                  "https://platform.hyad.app/sign-in?next=x"] {
             XCTAssertEqual(linkDecision(for: URL(string: u)!), .inside, u)
         }
-        for u in ["https://github.com/Mechanomythia/werkbank-pro", "https://github.com/loginx", "https://github.com/"] {
+        // Google, Apple and GitHub sign-in run in the system sheet now.
+        for u in ["https://accounts.google.com/o/oauth2/auth", "https://appleid.apple.com/auth/authorize",
+                  "https://github.com/login/oauth/authorize?client_id=x", "https://github.com/login", "https://github.com/session",
+                  "https://github.com/Mechanomythia/werkbank-pro", "https://github.com/"] {
             XCTAssertEqual(linkDecision(for: URL(string: u)!), .browser, u)
         }
     }
