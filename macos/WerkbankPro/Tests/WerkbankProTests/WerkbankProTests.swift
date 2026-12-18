@@ -6,10 +6,22 @@ final class LinkPolicyTests: XCTestCase {
 
     func testAllowedHostsStayInside() {
         for h in ["werkbank.hyad.app", "hyad.app", "platform.hyad.app", "claude.ai",
-                  "accounts.google.com", "appleid.apple.com"] {
+                  "accounts.google.com", "appleid.apple.com", "auth.hyad.app"] {
             XCTAssertEqual(d("https://\(h)/x?y=1"), .inside, h)
         }
         XCTAssertEqual(d("https://Claude.AI/chat"), .inside)
+    }
+
+    func testSignInFlowStaysInside() {
+        for u in ["https://auth.hyad.app/portal/authorize?app=werkbank&return=%2F&state=x",
+                  "https://platform.hyad.app/sign-in?next=x",
+                  "https://github.com/login/oauth/authorize?client_id=x", "https://github.com/login",
+                  "https://github.com/session", "https://github.com/sessions/two-factor/app"] {
+            XCTAssertEqual(linkDecision(for: URL(string: u)!), .inside, u)
+        }
+        for u in ["https://github.com/Mechanomythia/werkbank-pro", "https://github.com/loginx", "https://github.com/"] {
+            XCTAssertEqual(linkDecision(for: URL(string: u)!), .browser, u)
+        }
     }
 
     func testHttpAndOtherSchemesGoToBrowser() {

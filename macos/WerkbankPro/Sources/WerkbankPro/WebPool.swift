@@ -15,6 +15,9 @@ final class WebPool {
     private var views: [String: WKWebView] = [:]
     private let delegate = LinkDelegate()
 
+    /// The view for `key` if it was made already.
+    func existing(_ key: String) -> WKWebView? { views[key] }
+
     /// The view for `key`; created and loaded with `url` on first use.
     func view(_ key: String, url: URL) -> WKWebView {
         if let v = views[key] { return v }

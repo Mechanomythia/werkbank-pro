@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import WebKit
 
 enum Screen: Equatable {
     case space
@@ -34,11 +35,19 @@ struct RootView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Hy.sky)
-        // Until signed in, ask again every 3 s: the sign-in page shares the cookies.
+        // Signed out: ask again only once the sign-in page is back on werkbank (sign-in done).
+        // Asking earlier would load werkbank in the hidden view, start a second sign-in and
+        // make hyad refuse the one in progress ("started in another tab").
         .task(id: client.state) {
-            while client.state != .signedIn && !Task.isCancelled {
-                _ = try? await client.needsYou()
-                if client.state != .signedIn { try? await Task.sleep(for: .seconds(3)) }
+            if client.state == .unknown { _ = try? await client.needsYou() }
+            if client.state == .signedOut, let v = WebPool.shared.existing("signin"), v.url?.host == WerkbankClient.home.host {
+                v.load(URLRequest(url: WerkbankClient.home)) // signed out again later: start a fresh sign-in
+            }
+            while client.state == .signedOut && !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(2))
+                if WebPool.shared.existing("signin")?.url?.host == WerkbankClient.home.host {
+                    _ = try? await client.needsYou()
+                }
             }
         }
     }
