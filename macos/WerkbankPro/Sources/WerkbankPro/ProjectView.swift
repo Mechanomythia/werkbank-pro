@@ -54,7 +54,7 @@ struct ProjectView: View {
             Button("All apps", action: back).buttonStyle(HyButton(kind: .secondary, small: true))
             Text(title).font(Hy.mono(15, 500)).foregroundStyle(Hy.starlight)
             Spacer()
-            let working = sessions.filter { SessionState($0.status) == .working }.count
+            let working = sessions.filter { $0.panelState == .working }.count
             HStack(spacing: Hy.s2) {
                 StateMark(state: .working)
                 Text("\(working) agents working")
@@ -110,7 +110,7 @@ struct ProjectView: View {
                         ForEach(Array(shown.enumerated()), id: \.element.sessionUrl) { i, s in
                             let x0 = topLeft + topW * CGFloat(i + 1) / CGFloat(n + 1)
                             let x1 = contentW / 2 + (CGFloat(i) - CGFloat(n - 1) / 2) * pitch
-                            let state = SessionState(s.status)
+                            let state = s.panelState
                             Path { p in
                                 p.move(to: CGPoint(x: x0, y: 0))
                                 p.addCurve(to: CGPoint(x: x1, y: edgeH),

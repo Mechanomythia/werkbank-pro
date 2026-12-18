@@ -2,18 +2,7 @@ import AppKit
 import SwiftUI
 import WerkbankProCore
 
-/// A session's state: "waiting" needs you, "working" works, anything else is quiet.
-enum SessionState {
-    case working, needsYou, quiet
-
-    init(_ status: String) {
-        switch status {
-        case "waiting": self = .needsYou
-        case "working": self = .working
-        default: self = .quiet
-        }
-    }
-
+extension SessionState {
     var word: String {
         switch self {
         case .working: return "working"
@@ -62,7 +51,7 @@ struct StateMark: View {
 struct EdgeLabel: View {
     let session: FeedSession
     var body: some View {
-        let state = SessionState(session.status)
+        let state = session.panelState
         Text(session.tag)
             .font(Hy.mono(12, 500))
             .foregroundStyle(state == .needsYou ? Hy.onStarlight : state == .working ? Hy.classG : Hy.dust)
@@ -82,7 +71,7 @@ struct SessionPanel: View {
     let close: () -> Void
 
     var body: some View {
-        let state = SessionState(session.status)
+        let state = session.panelState
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: Hy.s2) {
