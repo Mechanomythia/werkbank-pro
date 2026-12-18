@@ -2,15 +2,17 @@ import SwiftUI
 
 @main
 struct WerkbankProApp: App {
+    @State private var client = WerkbankClient()
     @StateObject private var updater = Updater()
 
-    private var version: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
+    init() {
+        Hy.registerFonts()
     }
 
     var body: some Scene {
         Window("werkbank pro", id: "main") {
-            Text("werkbank pro \(version)")
+            RootView()
+                .environment(client)
                 .frame(minWidth: 960, minHeight: 600)
         }
         .commands {

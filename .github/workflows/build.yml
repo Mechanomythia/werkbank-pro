@@ -50,6 +50,10 @@ jobs:
         with:
           go-version-file: go.mod
 
+      - name: Swift tests
+        run: swift test
+        working-directory: macos/WerkbankPro
+
       - name: Import Developer ID certificate
         if: env.HAS_SIGNING == 'true'
         env:

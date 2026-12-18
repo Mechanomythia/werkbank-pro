@@ -1,0 +1,52 @@
+import WerkbankProCore
+import XCTest
+
+final class LinkPolicyTests: XCTestCase {
+    private func d(_ s: String) -> LinkDecision { linkDecision(for: URL(string: s)!) }
+
+    func testAllowedHostsStayInside() {
+        for h in ["werkbank.hyad.app", "hyad.app", "platform.hyad.app", "claude.ai",
+                  "accounts.google.com", "appleid.apple.com"] {
+            XCTAssertEqual(d("https://\(h)/x?y=1"), .inside, h)
+        }
+        XCTAssertEqual(d("https://Claude.AI/chat"), .inside)
+    }
+
+    func testHttpAndOtherSchemesGoToBrowser() {
+        XCTAssertEqual(d("http://werkbank.hyad.app/"), .browser)
+        XCTAssertEqual(d("mailto:a@claude.ai"), .browser)
+    }
+
+    func testOtherAndLookalikeHostsGoToBrowser() {
+        for u in ["https://example.com", "https://werkbank.hyad.app.evil.com/", "https://evilclaude.ai/",
+                  "https://www.claude.ai/", "https://other.hyad.app/", "https://claude.ai.evil.com/"] {
+            XCTAssertEqual(d(u), .browser, u)
+        }
+    }
+}
+
+final class FeedTests: XCTestCase {
+    func testNeedsYou() throws {
+        let json = """
+        {"projects":[{"id":"p1","title":"App","url":"https://werkbank.hyad.app/p/app","proposals":{"total":3,"active":1},
+        "openQuestions":2,"openTasks":1,"reviews":0,"activeAgents":1,"updatedAt":1766000000000,"extra":true}],
+        "questions":[{"id":"q1","projectId":"p1","proposalTitle":"T","header":"H","question":"Q?","mode":"choice",
+        "createdAt":1766000000001,"url":"https://werkbank.hyad.app/q/1"}],"truncated":false}
+        """
+        let n = try JSONDecoder().decode(NeedsYou.self, from: Data(json.utf8))
+        XCTAssertEqual(n.projects[0].proposals.active, 1)
+        XCTAssertEqual(n.projects[0].updatedAt, 1_766_000_000_000)
+        XCTAssertEqual(n.questions[0].question, "Q?")
+        XCTAssertFalse(n.truncated)
+    }
+
+    func testSessions() throws {
+        let json = """
+        {"sessions":[{"proposalId":59,"proposalTitle":"Pro","agent":"claude","role":"builder","status":"working",
+        "activity":"editing","sessionUrl":"https://claude.ai/code/session_1","lastSeenAt":1766000000000}]}
+        """
+        let s = try JSONDecoder().decode(SessionsFeed.self, from: Data(json.utf8))
+        XCTAssertEqual(s.sessions[0].proposalId, 59)
+        XCTAssertEqual(s.sessions[0].status, "working")
+    }
+}
