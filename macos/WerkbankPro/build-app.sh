@@ -44,6 +44,9 @@ else
   echo "no macos/WerkbankPro/icon/AppIcon.iconset: building without an icon"
 fi
 
+mkdir -p "$APP/Contents/Resources/Fonts"
+cp macos/WerkbankPro/Fonts/*.ttf macos/WerkbankPro/Fonts/OFL-*.txt "$APP/Contents/Resources/Fonts/"
+
 echo "==> Sign"
 IDENTITY=${CODESIGN_IDENTITY:--}   # "-" = ad-hoc; set to "Developer ID Application: ..." for distribution
 OPTS=(--force --timestamp=none --sign "$IDENTITY")

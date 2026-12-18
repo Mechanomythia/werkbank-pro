@@ -1,0 +1,63 @@
+import AppKit
+import SwiftUI
+import WebKit
+
+enum Screen: Equatable {
+    case space
+    case project(String)
+}
+
+struct RootView: View {
+    @Environment(WerkbankClient.self) private var client
+    @State private var screen = Screen.space
+    @State private var signingIn = false
+    @State private var signInError: String?
+    @State private var signIn = HyadSignIn()
+
+    var body: some View {
+        Group {
+            switch client.state {
+            case .unknown:
+                ProgressView()
+            case .signedOut:
+                // One button: hyad's sign-in runs in the system browser sheet, never in a page here.
+                VStack(spacing: Hy.s5) {
+                    Text("werkbank pro").font(Hy.display(36, 300)).foregroundStyle(Hy.starlight)
+                    Button(action: runSignIn) {
+                        Text(signingIn ? "Signing in…" : "Sign in")
+                            .font(Hy.ui(17, 600))
+                            .frame(minWidth: 240, minHeight: 48)
+                    }
+                    .buttonStyle(HyButton(kind: .primary))
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(signingIn)
+                    if let e = signInError {
+                        Text(e).font(Hy.ui(13)).foregroundStyle(Hy.classM)
+                    }
+                }
+            case .signedIn:
+                switch screen {
+                case .space: SpaceView(open: { screen = .project($0) })
+                case .project(let id): ProjectView(projectID: id, back: { screen = .space })
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Hy.sky)
+        .task { if client.state == .unknown { _ = try? await client.needsYou() } }
+    }
+
+    /// System sheet, then hyad's handoff link in the client's hidden webview; its cookie is the session.
+    private func runSignIn() {
+        signingIn = true
+        signInError = nil
+        Task {
+            defer { signingIn = false }
+            do {
+                try await client.signIn(handoff: try await signIn.handoffURL())
+            } catch {
+                signInError = HyadSignIn.message(error)
+            }
+        }
+    }
+}
