@@ -58,7 +58,7 @@ struct SpaceView: View {
             if let t = fetched[p.id], Date().timeIntervalSince(t) < 60 { continue }
             fetched[p.id] = Date()
             if let s = try? await client.sessions(project: p.id) {
-                counts[p.id] = s.filter { $0.status == "working" }.count
+                counts[p.id] = s.filter { $0.panelState == .working }.count
             }
         }
         agents = counts

@@ -48,4 +48,33 @@ public struct FeedSession: Codable, Equatable {
     public var activity: String
     public var sessionUrl: String
     public var lastSeenAt: Int64
+    public var state: String? // needs-you | working | quiet; older werkbank versions omit it
+
+    /// The panel state: werkbank's `state` when known, else derived from `status`.
+    public var panelState: SessionState {
+        state.flatMap(SessionState.init(state:)) ?? SessionState(status: status)
+    }
+}
+
+/// How a session panel looks: it needs you, works, or is quiet.
+public enum SessionState: Equatable {
+    case working, needsYou, quiet
+
+    init?(state: String) {
+        switch state {
+        case "needs-you": self = .needsYou
+        case "working": self = .working
+        case "quiet": self = .quiet
+        default: return nil
+        }
+    }
+
+    /// "waiting" needs you, "working" works, anything else is quiet.
+    init(status: String) {
+        switch status {
+        case "waiting": self = .needsYou
+        case "working": self = .working
+        default: self = .quiet
+        }
+    }
 }
