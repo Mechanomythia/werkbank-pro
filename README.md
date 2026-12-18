@@ -9,7 +9,7 @@ Every werkbank and Claude view is a WKWebView, kept alive while the app runs. On
 
 ## Sign-in
 
-"Sign in" opens the system sheet with hyad's sign-in, so your passkeys, password manager, Google and GitHub work as in Safari. The app then trades the short-lived token for a one-time link that sets werkbank's normal session cookie in its web data store, and forgets the token: it stores no token. Email and password still work in the sign-in view below the button, and "Open in browser" is there too.
+Signed out, the app shows one "Sign in" button. It opens hyad's sign-in in the system browser sheet, so your passkeys, password manager, Google and GitHub work as in Safari; no sign-in page is shown inside the app. The app then trades the short-lived token for a one-time link that sets werkbank's normal session cookie in its web data store, and forgets the token: it stores no token.
 
 ## Build
 

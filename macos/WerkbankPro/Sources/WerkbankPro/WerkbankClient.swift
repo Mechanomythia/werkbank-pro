@@ -40,6 +40,13 @@ final class WerkbankClient {
         return try JSONDecoder().decode(SessionsFeed.self, from: try await get(path)).sessions
     }
 
+    /// Loads hyad's one-time handoff link in the hidden view, which sets werkbank's
+    /// session cookie, then reads the feed once so the state becomes signed in.
+    func signIn(handoff url: URL) async throws {
+        await loader.load(url, in: web)
+        _ = try await needsYou()
+    }
+
     private func get(_ path: String) async throws -> Data {
         // Werkbank sends a signed-out visitor to sign-in; then the page is no longer on werkbank's origin.
         if web.url?.host != Self.home.host {
