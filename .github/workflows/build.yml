@@ -22,7 +22,7 @@ concurrency:
 jobs:
   go:
     name: Release tool tests
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-2vcpu-ubuntu-2404
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -33,7 +33,7 @@ jobs:
 
   macos:
     name: macOS app
-    runs-on: macos-15
+    runs-on: blacksmith-6vcpu-macos-15
     needs: go
     env:
       # Signing + notarization run only when these secrets exist; otherwise
@@ -146,7 +146,7 @@ jobs:
     name: Release
     if: github.event_name == 'workflow_dispatch' && inputs.release_version != '' && github.ref == 'refs/heads/main'
     needs: macos
-    runs-on: ubuntu-latest
+    runs-on: blacksmith-2vcpu-ubuntu-2404
     permissions:
       contents: write
     steps:
