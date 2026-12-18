@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>App bubble states</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="werkbank-pro.css">
+<link rel="stylesheet" href="ds/hyad/components/bundle.css">
+<script src="ds/hyad/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;family=Literata:opsz,wght@7..72,300;7..72,400&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#bdd1ff}a:hover{color:#ece7dd}
+</style>
+</helmet>
+<div style="width: 1440px; height: 600px; box-sizing: border-box; padding: 56px 64px; display: flex; flex-direction: column; gap: 40px; background: var(--sky); color: var(--starlight); border: 1px solid var(--neatline); font-family: var(--font-ui)">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-family: var(--font-display); font-weight: 300; font-size: 36px; line-height: 42px; letter-spacing: -0.015em">What an app bubble tells you</h1>
+<p style="margin: 0; font-size: 15px; line-height: 24px; color: var(--dust)">Counts come from werkbank: agents reporting working, questions and tasks waiting on you, open tickets.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px">
+<div style="display: flex; flex-direction: column; gap: 16px"><div style="height: 160px; display: flex; align-items: flex-end; gap: 12px"><div class="bubble bubble--you" style="position: relative; width: 160px; height: 160px; flex-shrink: 0"><span style="font: 500 15px/1.2 var(--font-mono)">k10s</span><span style="font-size: 12px; line-height: 16px">1 agent · 3 open</span><span style="font-size: 13px; line-height: 20px; font-weight: 600">2 need you</span></div></div>
+<h2 style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 17px; line-height: 24px; font-weight: 600"><span class="mark mark--you" aria-hidden="true"></span>Needs you</h2>
+<p style="margin: 0; font-size: 15px; line-height: 24px; color: var(--dust)">Filled disc and a count. A question, an owner task or a proposal waiting for review. Wins over working.</p></div>
+<div style="display: flex; flex-direction: column; gap: 16px"><div style="height: 160px; display: flex; align-items: flex-end; gap: 12px"><div class="bubble bubble--now" style="position: relative; width: 160px; height: 160px; flex-shrink: 0"><span style="font: 500 15px/1.2 var(--font-mono)">Plunderplay</span><span style="font-size: 12px; line-height: 16px">1 agent · 4 open</span></div></div>
+<h2 style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 17px; line-height: 24px; font-weight: 600"><span class="mark mark--now" aria-hidden="true"></span>Working</h2>
+<p style="margin: 0; font-size: 15px; line-height: 24px; color: var(--dust)">Yellow ring that slowly pulses while agents report working. Nothing waits on you.</p></div>
+<div style="display: flex; flex-direction: column; gap: 16px"><div style="height: 160px; display: flex; align-items: flex-end; gap: 12px"><div class="bubble bubble--off" style="position: relative; width: 160px; height: 160px; flex-shrink: 0"><span style="font: 500 15px/1.2 var(--font-mono)">zzp-admin</span><span style="font-size: 11px; line-height: 14px; color: var(--faint)">quiet</span></div></div>
+<h2 style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 17px; line-height: 24px; font-weight: 600"><span class="mark mark--off" aria-hidden="true"></span>Quiet</h2>
+<p style="margin: 0; font-size: 15px; line-height: 24px; color: var(--dust)">Thin hollow ring. No agents, nothing waiting. Small, and sits at the edge.</p></div>
+<div style="display: flex; flex-direction: column; gap: 16px"><div style="height: 160px; display: flex; align-items: flex-end; gap: 12px"><div class="bubble bubble--off" style="position: relative; width: 44px; height: 44px; flex-shrink: 0"></div><div class="bubble bubble--now" style="position: relative; width: 80px; height: 80px; flex-shrink: 0"></div><div class="bubble bubble--you" style="position: relative; width: 130px; height: 130px; flex-shrink: 0"></div></div>
+<h2 style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 17px; line-height: 24px; font-weight: 600">Size and place</h2>
+<p style="margin: 0; font-size: 15px; line-height: 24px; color: var(--dust)">Size grows with what waits on you, then with agents working. The biggest sits in the middle; the rest circle outwards.</p></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":600}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

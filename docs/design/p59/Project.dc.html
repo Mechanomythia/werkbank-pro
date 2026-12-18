@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>werkbank pro: inside an app</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="werkbank-pro.css">
+<link rel="stylesheet" href="ds/hyad/components/bundle.css">
+<script src="ds/hyad/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;family=Literata:opsz,wght@7..72,300;7..72,400&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#bdd1ff}a:hover{color:#ece7dd}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: var(--sky); color: var(--starlight); border: 1px solid var(--neatline); font-family: var(--font-ui); font-size: 13px">
+<header style="height: 52px; flex-shrink: 0; box-sizing: border-box; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: var(--sky-raised); border-bottom: 1px solid var(--neatline)">
+<div aria-hidden="true" style="display: flex; gap: 8px; width: 60px"><span style="width: 12px; height: 12px; border-radius: 999px; background: #3a4552"></span><span style="width: 12px; height: 12px; border-radius: 999px; background: #3a4552"></span><span style="width: 12px; height: 12px; border-radius: 999px; background: #3a4552"></span></div>
+<a href="Main.dc.html" class="hy-button hy-button--secondary hy-button--s" style="text-decoration: none">All apps</a>
+<h1 style="margin: 0; font-family: var(--font-mono); font-weight: 500; font-size: 15px; line-height: 22px">werkbank</h1>
+<div style="flex-grow: 1"></div>
+<span style="display: inline-flex; align-items: center; gap: 8px; color: var(--dust)"><span class="mark mark--now" aria-hidden="true"></span>3 agents working</span>
+<span style="display: inline-flex; align-items: center; gap: 8px; color: var(--starlight)"><span class="mark mark--you" aria-hidden="true"></span><b style="font-weight: 600">4 need you</b></span>
+</header>
+<main style="position: relative; flex-grow: 1; background: var(--sky)">
+<section aria-label="werkbank webview" style="position: absolute; left: 200px; top: 20px; width: 1040px; height: 412px; box-sizing: border-box; background: var(--sky); border: 1px solid var(--neatline-strong); display: flex; flex-direction: column; overflow: hidden">
+<div style="height: 36px; flex-shrink: 0; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 0 4px 0 16px; background: var(--sky-raised); border-bottom: 1px solid var(--neatline)">
+<span style="font-family: var(--font-mono); font-size: 12px; color: var(--dust)">werkbank.hyad.app/app-werkbank</span>
+<span style="font-size: 12px; color: var(--faint)">webview, the site as it is</span>
+<div style="flex-grow: 1"></div>
+<div style="display: flex"><x-import component-from-global-scope="Hyad.Button" variant="quiet" size="s">Reload</x-import><x-import component-from-global-scope="Hyad.Button" variant="quiet" size="s">Open in browser</x-import></div>
+</div>
+<div style="height: 48px; flex-shrink: 0; box-sizing: border-box; display: flex; align-items: center; gap: 16px; padding: 0 24px; border-bottom: 1px solid var(--neatline)">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><polyline points="30.4,16.0 42.6,30.7 49.4,47.9 30.3,45.8" fill="none" stroke="#66788c" stroke-width="1"></polyline><circle cx="49.4" cy="47.9" r="3.6" fill="#ece7dd"></circle><circle cx="42.6" cy="30.7" r="3.3" fill="#ece7dd"></circle><circle cx="30.4" cy="16.0" r="3.9" fill="#ece7dd"></circle><circle cx="30.3" cy="45.8" r="4.2" fill="#ece7dd"></circle><circle cx="14.7" cy="40.0" r="5.4" fill="#ece7dd"></circle></svg>werkbank</span>
+<span style="padding: 3px 10px; border: 1px solid var(--neatline-strong); border-radius: 2px; font-size: 13px">werkbank <span aria-hidden="true" style="color: var(--dust)">▾</span></span>
+<div style="flex-grow: 1"></div><x-import component-from-global-scope="Hyad.Button" variant="primary" size="s">New request</x-import>
+</div>
+<div style="flex-grow: 1; display: flex; gap: 32px; padding: 16px 24px">
+<div style="width: 152px; flex-shrink: 0"><span style="display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; font-size: 14px; color: var(--dust); font-weight: 400; ">Inbox<b style="font: 600 12px/18px var(--font-ui); color: var(--class-k)">4</b></span>
+<span style="display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; font-size: 14px; color: var(--starlight); font-weight: 600; background: var(--sky-high)">Work</span>
+<span style="display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; font-size: 14px; color: var(--dust); font-weight: 400; ">Map</span>
+<span style="display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; font-size: 14px; color: var(--dust); font-weight: 400; ">Chat</span>
+</div>
+<div style="flex-grow: 1">
+<h2 style="margin: 0 0 8px; font-family: var(--font-display); font-weight: 400; font-size: 24px; line-height: 30px; letter-spacing: -0.01em">Open work</h2>
+<div style="min-height: 56px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--neatline); font-size: 15px"><span style="width: 36px; font-family: var(--font-mono); font-size: 13px; color: var(--faint)">#59</span><span style="flex-grow: 1">Werkbank PRO MacOS app</span><x-import component-from-global-scope="Hyad.Tag" tone="k">Designing</x-import></div>
+<div style="min-height: 56px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--neatline); font-size: 15px"><span style="width: 36px; font-family: var(--font-mono); font-size: 13px; color: var(--faint)">#58</span><span style="flex-grow: 1">Read the architecture as it stands</span><x-import component-from-global-scope="Hyad.Tag" tone="k">Review</x-import></div>
+<div style="min-height: 56px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--neatline); font-size: 15px"><span style="width: 36px; font-family: var(--font-mono); font-size: 13px; color: var(--faint)">#57</span><span style="flex-grow: 1">Chat: archive threads out of the list</span><x-import component-from-global-scope="Hyad.Tag" tone="k">Review</x-import></div>
+<div style="min-height: 56px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--neatline); font-size: 15px"><span style="width: 36px; font-family: var(--font-mono); font-size: 13px; color: var(--faint)">#30</span><span style="flex-grow: 1">Issues: reports that come in from outside</span><x-import component-from-global-scope="Hyad.Tag" tone="k">Review</x-import></div>
+</div>
+</div>
+</section>
+<svg aria-hidden="true" width="1440" height="84" style="position: absolute; left: 0; top: 432px" fill="none"><path d="M420 0 C420 42, 300 42, 300 84" stroke="var(--class-g)" stroke-width="1.5"></path></svg>
+<svg aria-hidden="true" width="1440" height="84" style="position: absolute; left: 0; top: 432px" fill="none"><path d="M720 0 C720 42, 720 42, 720 84" stroke="var(--starlight)" stroke-width="2.5"></path></svg>
+<svg aria-hidden="true" width="1440" height="84" style="position: absolute; left: 0; top: 432px" fill="none"><path d="M1020 0 C1020 42, 1140 42, 1140 84" stroke="var(--neatline-strong)" stroke-width="1" stroke-dasharray="4 4"></path></svg>
+<div style="position: absolute; left: 280px; top: 463px; width: 160px; display: flex; justify-content: center"><span style="box-sizing: border-box; height: 22px; padding: 0 8px; border-radius: 2px; font: 500 12px/20px var(--font-mono); background: var(--sky); color: var(--class-g); border: 1px solid var(--class-g)">#59 author</span></div>
+<div style="position: absolute; left: 640px; top: 463px; width: 160px; display: flex; justify-content: center"><span style="box-sizing: border-box; height: 22px; padding: 0 8px; border-radius: 2px; font: 500 12px/20px var(--font-mono); background: var(--starlight); color: var(--on-starlight); border: 1px solid var(--starlight)">#58 builder T2</span></div>
+<div style="position: absolute; left: 1000px; top: 463px; width: 160px; display: flex; justify-content: center"><span style="box-sizing: border-box; height: 22px; padding: 0 8px; border-radius: 2px; font: 500 12px/20px var(--font-mono); background: var(--sky); color: var(--dust); border: 1px solid var(--neatline-strong)">#57 reviewer</span></div>
+
+<sc-for list="{{ sessions }}" as="s" hint-placeholder-count="3">
+<section aria-label="{{ s.label }}" style="position: absolute; left: {{ s.x }}px; top: 516px; width: 340px; height: 280px; box-sizing: border-box; border: {{ s.edge }}; background: #1c1c1c; display: flex; flex-direction: column; overflow: hidden">
+<div style="flex-shrink: 0; padding: 4px 4px 10px 12px; background: var(--sky-raised); border-bottom: 1px solid var(--neatline)">
+<div style="display: flex; align-items: center; gap: 8px"><span class="mark mark--{{ s.mark }}" aria-hidden="true"></span><span style="font: 500 12.5px/20px var(--font-mono)">{{ s.tag }}</span><div style="flex-grow: 1"></div><div style="display: flex"><x-import component-from-global-scope="Hyad.Button" variant="quiet" size="s">Open</x-import><x-import component-from-global-scope="Hyad.Button" variant="quiet" size="s">Close</x-import></div></div>
+<div style="display: flex; gap: 8px; line-height: 20px; white-space: nowrap"><span style="color: var(--dust)">{{ s.state }}</span><span style="overflow: hidden; text-overflow: ellipsis">{{ s.title }}</span></div>
+</div>
+<div style="flex-grow: 1; padding: 12px; display: flex; flex-direction: column; gap: 8px; color: #e6e6e6; font-family: system-ui, sans-serif; font-size: 13px; line-height: 18px">
+<span style="font-size: 11px; line-height: 14px; color: #a0a0a0">claude.ai session, webview</span>
+<div style="padding: 7px 10px; border-radius: 8px; background: #2a2a2a">{{ s.line1 }}</div>
+<div style="padding: 7px 10px; border-radius: 8px; background: #2a2a2a">{{ s.line2 }}</div>
+<div style="margin-top: auto; height: 32px; box-sizing: border-box; display: flex; align-items: center; padding: 0 10px; border: 1px solid #4a4a4a; border-radius: 8px; color: #a0a0a0; font-size: 12px">Reply…</div>
+</div>
+</section>
+</sc-for>
+</main>
+<footer style="height: 28px; flex-shrink: 0; box-sizing: border-box; display: flex; align-items: center; gap: 20px; padding: 0 16px; background: var(--sky-raised); border-top: 1px solid var(--neatline); font-size: 12px; color: var(--dust)">
+<span><span class="kbd">esc</span> all apps</span><span><span class="kbd">⌘K</span> find an app</span><span style="margin-left: auto; font-family: var(--font-mono); font-size: 11.5px; color: var(--faint)">werkbank · 3 sessions</span>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const sessions = [
+      { x: 130, mark: 'now', edge: '1px solid var(--class-g)', tag: '#59 author', state: 'working', title: 'Werkbank PRO MacOS app', line1: 'Sketching the Space and the dive-in screens.', line2: 'Next: the proposal, once you press Design done.' },
+      { x: 550, mark: 'you', edge: '2px solid var(--starlight)', tag: '#58 builder T2', state: 'needs you', title: 'Read the architecture as it stands', line1: 'Question for you in werkbank: show replaced decisions by default?', line2: 'Waiting on your answer before T3.' },
+      { x: 970, mark: 'off', edge: '1px solid var(--neatline)', tag: '#57 reviewer', state: 'quiet', title: 'Chat: archive threads out of the list', line1: 'Review done, two notes on the archive filter.', line2: 'Nothing running.' }
+    ];
+    return { sessions: sessions.map((s) => Object.assign({}, s, { label: 'Claude session ' + s.tag + ', ' + s.state })) };
+  }
+}
+</script>
+</body>
+</html>

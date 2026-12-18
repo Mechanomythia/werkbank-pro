@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>werkbank pro: all apps</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="werkbank-pro.css">
+<link rel="stylesheet" href="ds/hyad/components/bundle.css">
+<script src="ds/hyad/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;family=Literata:opsz,wght@7..72,300;7..72,400&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#bdd1ff}a:hover{color:#ece7dd}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: var(--sky); color: var(--starlight); border: 1px solid var(--neatline); font-family: var(--font-ui); font-size: 13px">
+<header style="height: 52px; flex-shrink: 0; box-sizing: border-box; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: var(--sky-raised); border-bottom: 1px solid var(--neatline)">
+<div aria-hidden="true" style="display: flex; gap: 8px; width: 60px"><span style="width: 12px; height: 12px; border-radius: 999px; background: #3a4552"></span><span style="width: 12px; height: 12px; border-radius: 999px; background: #3a4552"></span><span style="width: 12px; height: 12px; border-radius: 999px; background: #3a4552"></span></div>
+<div style="display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px"><svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><polyline points="30.4,16.0 42.6,30.7 49.4,47.9 30.3,45.8" fill="none" stroke="#66788c" stroke-width="1"></polyline><circle cx="49.4" cy="47.9" r="3.6" fill="#ece7dd"></circle><circle cx="42.6" cy="30.7" r="3.3" fill="#ece7dd"></circle><circle cx="30.4" cy="16.0" r="3.9" fill="#ece7dd"></circle><circle cx="30.3" cy="45.8" r="4.2" fill="#ece7dd"></circle><circle cx="14.7" cy="40.0" r="5.4" fill="#ece7dd"></circle></svg><span>werkbank pro</span></div>
+<span aria-hidden="true" style="width: 1px; height: 20px; background: var(--neatline)"></span>
+<span style="font-family: var(--font-mono); font-size: 12px; color: var(--faint)">11 apps</span>
+<div style="flex-grow: 1"></div>
+<span style="display: inline-flex; align-items: center; gap: 8px; color: var(--dust)"><span class="mark mark--now" aria-hidden="true"></span>7 agents working</span>
+<span style="display: inline-flex; align-items: center; gap: 8px; color: var(--starlight)"><span class="mark mark--you" aria-hidden="true"></span><b style="font-weight: 600">8 need you</b></span>
+<label style="display: block"><span class="sr">Find an app</span><input type="text" placeholder="find an app  ⌘K" style="width: 220px; height: 28px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--neatline-strong); border-radius: 2px; background: var(--sky); color: var(--starlight); font-family: var(--font-mono); font-size: 13px"></label>
+</header>
+<main style="position: relative; flex-grow: 1; background: var(--sky)">
+<h1 class="sr" style="margin: 0">All apps</h1>
+<sc-for list="{{ apps }}" as="b" hint-placeholder-count="11">
+<a href="Project.dc.html" class="bubble bubble--{{ b.state }}" aria-label="{{ b.label }}" style="left: {{ b.x }}px; top: {{ b.y }}px; width: {{ b.d }}px; height: {{ b.d }}px">
+<span style="font-family: var(--font-mono); font-weight: 500; font-size: {{ b.nameSize }}px; line-height: 1.2">{{ b.name }}</span>
+<sc-if value="{{ b.showStats }}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; line-height: 16px">{{ b.stats }}</span></sc-if>
+<sc-if value="{{ b.hasNeeds }}" hint-placeholder-val="{{ true }}"><span style="font-size: {{ b.needSize }}px; line-height: 20px; font-weight: 600">{{ b.needsLabel }}</span></sc-if>
+<sc-if value="{{ b.quiet }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; line-height: 14px; color: var(--faint)">quiet</span></sc-if>
+</a>
+</sc-for>
+<div role="group" aria-label="Order apps by" style="position: absolute; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 12px"><span class="label">Order by</span><div style="display: flex; border: 1px solid var(--neatline-strong); border-radius: 2px; background: var(--sky-raised)"><button type="button" aria-pressed="true" style="height: 28px; padding: 0 12px; border: 0; border-radius: 0; background: var(--sky-high); color: var(--starlight); font: 600 13px var(--font-ui)">Needs you</button><button type="button" aria-pressed="false" style="height: 28px; padding: 0 12px; border: 0; border-radius: 0; background: transparent; color: var(--dust); font: 600 13px var(--font-ui)">Activity</button><button type="button" aria-pressed="false" style="height: 28px; padding: 0 12px; border: 0; border-radius: 0; background: transparent; color: var(--dust); font: 600 13px var(--font-ui)">Name</button></div></div>
+</main>
+<footer style="height: 28px; flex-shrink: 0; box-sizing: border-box; display: flex; align-items: center; gap: 20px; padding: 0 16px; background: var(--sky-raised); border-top: 1px solid var(--neatline); font-size: 12px; color: var(--dust)">
+<span style="display: inline-flex; align-items: center; gap: 8px; color: var(--dust)"><span class="mark mark--you" aria-hidden="true"></span>needs you</span>
+<span style="display: inline-flex; align-items: center; gap: 8px; color: var(--dust)"><span class="mark mark--now" aria-hidden="true"></span>agents working</span>
+<span style="display: inline-flex; align-items: center; gap: 8px; color: var(--dust)"><span class="mark mark--off" aria-hidden="true"></span>quiet</span>
+<span style="margin-left: auto">Bigger and closer to the middle: more waits on you</span>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const raw = [
+      { name: 'werkbank', x: 590, y: 250, d: 260, agents: 3, needs: 4, open: 7 },
+      { name: 'hyad', x: 300, y: 130, d: 200, agents: 2, needs: 1, open: 5 },
+      { name: 'k10s', x: 930, y: 130, d: 190, agents: 1, needs: 2, open: 3 },
+      { name: 'Plunderplay', x: 980, y: 460, d: 160, agents: 1, needs: 0, open: 4 },
+      { name: 'stageplanner', x: 330, y: 460, d: 150, agents: 0, needs: 1, open: 2 },
+      { name: 'cockpit', x: 130, y: 370, d: 120, agents: 0, needs: 0, open: 1 },
+      { name: 'Digital PVP', x: 1220, y: 300, d: 112, agents: 0, needs: 0, open: 0 },
+      { name: 'juffrouw-maantje', x: 750, y: 600, d: 112, agents: 0, needs: 0, open: 1 },
+      { name: 'maantje-studio', x: 130, y: 600, d: 104, agents: 0, needs: 0, open: 0 },
+      { name: 'zzp-admin', x: 1180, y: 620, d: 100, agents: 0, needs: 0, open: 0 },
+      { name: 'josh-lines', x: 590, y: 610, d: 96, agents: 0, needs: 0, open: 0 }
+    ];
+    return { apps: raw.map((a) => Object.assign({}, a, {
+      state: a.needs > 0 ? 'you' : a.agents > 0 ? 'now' : 'off',
+      quiet: a.agents === 0 && a.needs === 0,
+      nameSize: a.d >= 240 ? 26 : a.d >= 180 ? 20 : a.d >= 140 ? 15 : 12,
+      needSize: a.d >= 240 ? 17 : a.d >= 180 ? 15 : 13,
+      showStats: a.d >= 140,
+      stats: a.agents + (a.agents === 1 ? ' agent' : ' agents') + ' · ' + a.open + ' open',
+      hasNeeds: a.needs > 0,
+      needsLabel: a.needs + ' need' + (a.needs === 1 ? 's' : '') + ' you',
+      label: a.name + ': ' + a.agents + ' agents working, ' + a.needs + ' waiting on you, ' + a.open + ' open tickets'
+    })) };
+  }
+}
+</script>
+</body>
+</html>

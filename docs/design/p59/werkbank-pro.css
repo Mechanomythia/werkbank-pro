@@ -1,0 +1,39 @@
+/* werkbank pro on the hyad night theme. Values copied from hyad tokens.json (night), same as k10s.css. */
+:root {
+  --sky: #0a0e13; --sky-raised: #10161d; --sky-high: #18212b;
+  --neatline: #27323f; --neatline-strong: #66788c;
+  --starlight: #ece7dd; --starlight-press: #cfc9bd; --on-starlight: #0a0e13;
+  --dust: #a3aebb; --faint: #7d8997;
+  --class-a: #bdd1ff; --class-g: #f1e1b0; --class-k: #f2a660; --class-m: #f4806c; --brown: #7d8997;
+  --focus: #bdd1ff;
+  --tint-a: #bdd1ff1f; --tint-g: #f1e1b01f; --tint-k: #f2a6601f; --tint-m: #f4806c1f;
+  --halo: 0.14; --disabled: 0.45;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 72px;
+  --radius-0: 0; --radius-1: 2px; --radius-2: 6px; --radius-star: 999px;
+  --font-display: "Literata", "Iowan Old Style", Georgia, serif;
+  --font-ui: "Commissioner", system-ui, -apple-system, sans-serif;
+  --font-mono: "Spline Sans Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.label { font: 600 11px/16px var(--font-ui); letter-spacing: 0.12em; text-transform: uppercase; color: var(--dust); }
+.kbd { display: inline-block; min-width: 14px; padding: 0 4px; height: 16px; line-height: 16px; text-align: center; border: 1px solid var(--neatline-strong); border-radius: var(--radius-1); font-family: var(--font-mono); font-size: 10.5px; color: var(--dust); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* werkbank's Mark: you = filled disc, now = pulsing ring, off = hollow ring. */
+.mark { display: inline-block; flex: none; box-sizing: border-box; width: 10px; height: 10px; border-radius: var(--radius-star); }
+.mark--you { background: var(--starlight); }
+.mark--now { border: 2px solid var(--class-g); animation: pulse 2.4s ease-in-out infinite; }
+.mark--off { border: 1.5px solid var(--faint); }
+
+/* The same three marks at bubble size. */
+.bubble { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px; text-align: center; text-decoration: none; border-radius: var(--radius-star); transition: background-color 120ms ease-out; }
+.bubble::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.bubble--you, .bubble--you:hover { background: var(--starlight); color: var(--on-starlight); }
+.bubble--you:hover { background: var(--starlight-press); }
+.bubble--now, .bubble--now:hover { background: var(--sky-raised); color: var(--starlight); }
+.bubble--now::before { border: 3px solid var(--class-g); animation: pulse 2.4s ease-in-out infinite; }
+.bubble--off, .bubble--off:hover { color: var(--dust); }
+.bubble--off::before { border: 1.5px solid var(--faint); }
+.bubble--now:hover, .bubble--off:hover { background: var(--sky-high); }
+@keyframes pulse { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .mark--now, .bubble--now::before { animation: none; } }
