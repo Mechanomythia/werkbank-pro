@@ -41,7 +41,8 @@ jobs:
       HAS_SIGNING: ${{ secrets.MACOS_CERTIFICATE_P12 != '' }}
       HAS_NOTARY: ${{ secrets.NOTARY_KEY_P8 != '' }}
       HAS_SPARKLE: ${{ secrets.SPARKLE_ED_PRIVATE_KEY != '' }}
-      VERSION: ${{ (github.event_name == 'workflow_dispatch' && inputs.release_version != '') && inputs.release_version || format('0.1.0-dev.{0}', github.run_number) }}
+      # Every push to main is a release (0.1.<run>); a manual run may name its own version.
+      VERSION: ${{ (github.event_name == 'workflow_dispatch' && inputs.release_version) || (github.event_name == 'push' && github.ref == 'refs/heads/main' && format('0.1.{0}', github.run_number)) || format('0.1.0-dev.{0}', github.run_number) }}
       # Sparkle compares CFBundleVersion, so every build gets a number that only goes up.
       BUILD: ${{ github.run_number }}
     steps:
@@ -148,11 +149,14 @@ jobs:
 
   release:
     name: Release
-    if: github.event_name == 'workflow_dispatch' && inputs.release_version != '' && github.ref == 'refs/heads/main'
+    # Every push to main, or a manual run on main with release_version.
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.release_version != '')
     needs: macos
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      RELEASE_VERSION: ${{ (github.event_name == 'workflow_dispatch' && inputs.release_version) || (github.event_name == 'push' && github.ref == 'refs/heads/main' && format('0.1.{0}', github.run_number)) || '' }}
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -160,9 +164,9 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           # Creates vX.Y.Z on this commit.
-          tag_name: ${{ format('v{0}', inputs.release_version) }}
+          tag_name: ${{ format('v{0}', env.RELEASE_VERSION) }}
           target_commitish: ${{ github.sha }}
-          name: ${{ format('Werkbank PRO {0}', inputs.release_version) }}
+          name: ${{ format('Werkbank PRO {0}', env.RELEASE_VERSION) }}
           files: |
             WerkbankPro-*.zip
             appcast.xml

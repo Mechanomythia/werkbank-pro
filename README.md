@@ -25,4 +25,4 @@ make test                                  # Go release tool
 
 ## Release
 
-GitHub Actions builds every pull request and push to main. A release is a manual run: Actions → build → Run workflow with `release_version`; GitHub tags `vX.Y.Z`. With the signing secrets present it signs, notarises and publishes the zip plus a Sparkle appcast; the app checks for updates every 6 hours. Secrets and steps: [docs/notarization.md](docs/notarization.md).
+GitHub Actions builds every pull request, and every merge to main is published as a release `v0.1.<run number>`. A manual run (Actions → build → Run workflow with `release_version`) can publish a version of your choosing; GitHub tags `vX.Y.Z`. With the signing secrets present it signs, notarises and publishes the zip plus a Sparkle appcast; the app checks for updates every 6 hours. Secrets and steps: [docs/notarization.md](docs/notarization.md).
