@@ -50,9 +50,10 @@ struct StateMark: View {
 /// The label on an edge.
 struct EdgeLabel: View {
     let session: FeedSession
+    var text: String? = nil
     var body: some View {
         let state = session.panelState
-        Text(session.tag)
+        Text(text ?? session.tag)
             .font(Hy.mono(12, 500))
             .foregroundStyle(state == .needsYou ? Hy.onStarlight : state == .working ? Hy.classG : Hy.dust)
             .padding(.horizontal, Hy.s2)

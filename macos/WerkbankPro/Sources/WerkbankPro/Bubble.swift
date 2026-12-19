@@ -109,3 +109,93 @@ struct Bubble: View {
         .accessibilityLabel("\(app.name): \(app.agents) agents working, \(app.needs) waiting on you, \(app.open) open")
     }
 }
+
+/// The sessions of a hovered bubble: one dot each on a ring outside its edge, `+N` past the cap,
+/// and a label beside the dot under the pointer. `open` gets the session's URL, or nil for `+N`.
+struct SessionDots: View {
+    let sessions: [FeedSession]
+    let diameter: CGFloat
+    let open: (String?) -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var visible = false
+    @State private var pointed: String?
+
+    var body: some View {
+        let dots = spaceDots(sessions)
+        let pos = spaceSatellites(count: dots.shown.count + (dots.more > 0 ? 1 : 0), diameter: diameter)
+        let box = diameter + 2 * (spaceDotRing + spaceDotSize)
+        func at(_ i: Int) -> CGPoint { CGPoint(x: box / 2 + pos[i].x, y: box / 2 + pos[i].y) }
+        return ZStack {
+            ForEach(Array(dots.shown.enumerated()), id: \.element.sessionUrl) { i, s in
+                SessionDot(session: s) { open(s.sessionUrl) }
+                    .onHover { inside in
+                        if inside { pointed = s.sessionUrl } else if pointed == s.sessionUrl { pointed = nil }
+                    }
+                    .position(at(i))
+            }
+            if dots.more > 0 {
+                Button { open(nil) } label: {
+                    Text("+\(dots.more)")
+                        .font(Hy.mono(11, 500))
+                        .foregroundStyle(Hy.dust)
+                        .frame(width: spaceDotSize, height: spaceDotSize)
+                        .background(Circle().fill(Hy.sky))
+                        .overlay(Circle().strokeBorder(Hy.neatlineStrong, lineWidth: 1))
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(dots.more) more sessions")
+                .position(at(dots.shown.count))
+            }
+            if let i = dots.shown.firstIndex(where: { $0.sessionUrl == pointed }) {
+                // Beside the dot, away from the bubble: to the right on the right half (and at the top), else to the left.
+                let p = at(i), right = pos[i].x >= -0.5, w: CGFloat = 480
+                EdgeLabel(session: dots.shown[i], text: sessionDotLabel(dots.shown[i]))
+                    .fixedSize()
+                    .frame(width: w, alignment: right ? .leading : .trailing)
+                    .position(x: p.x + (right ? 1 : -1) * (spaceDotSize / 2 + Hy.s2 + w / 2), y: p.y)
+                    .allowsHitTesting(false)
+            }
+        }
+        .frame(width: box, height: box)
+        .opacity(visible ? 1 : 0)
+        .onAppear {
+            if reduceMotion { visible = true } else { withAnimation(.easeOut(duration: 0.12)) { visible = true } }
+        }
+    }
+}
+
+/// "#64 Show agents on hover · working", the title cut at 40 characters.
+func sessionDotLabel(_ s: FeedSession) -> String {
+    "#\(s.proposalId) \(ellipsized(s.proposalTitle, to: 40)) · \(s.panelState.word)"
+}
+
+/// One session: `#<proposal>` in a 30 px disc drawn like its state mark.
+private struct SessionDot: View {
+    let session: FeedSession
+    let action: () -> Void
+
+    var body: some View {
+        let state = session.panelState
+        Button(action: action) {
+            Text("#\(session.proposalId)")
+                .font(Hy.mono(11, 500))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .padding(.horizontal, 2)
+                .foregroundStyle(state == .needsYou ? Hy.onStarlight : state == .working ? Hy.classG : Hy.dust)
+                .frame(width: spaceDotSize, height: spaceDotSize)
+                .background(Circle().fill(state == .needsYou ? Hy.starlight : Hy.sky))
+                .overlay {
+                    switch state {
+                    case .needsYou: EmptyView()
+                    case .working: Circle().strokeBorder(Hy.classG, lineWidth: 2).modifier(Pulse())
+                    case .quiet: Circle().strokeBorder(Hy.faint, lineWidth: 1.5)
+                    }
+                }
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(sessionDotLabel(session))
+    }
+}

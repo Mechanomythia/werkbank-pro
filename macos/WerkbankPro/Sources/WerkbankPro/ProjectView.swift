@@ -6,6 +6,8 @@ import WerkbankProCore
 struct ProjectView: View {
     @Environment(WerkbankClient.self) private var client
     let projectID: String
+    /// A session to bring forward on arrival (a click on its dot in the Space).
+    var focus: String? = nil
     let back: () -> Void
 
     @State private var project: FeedProject?
@@ -33,6 +35,7 @@ struct ProjectView: View {
                 .opacity(0)
                 .frame(width: 0, height: 0)
         )
+        .onAppear { focused = focus }
         .task(id: projectID) {
             while !Task.isCancelled {
                 await load()

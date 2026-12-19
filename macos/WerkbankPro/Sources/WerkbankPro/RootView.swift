@@ -4,7 +4,7 @@ import WebKit
 
 enum Screen: Equatable {
     case space
-    case project(String)
+    case project(String, focus: String?) // focus: a session to bring forward
 }
 
 struct RootView: View {
@@ -37,8 +37,8 @@ struct RootView: View {
                 }
             case .signedIn:
                 switch screen {
-                case .space: SpaceView(open: { screen = .project($0) })
-                case .project(let id): ProjectView(projectID: id, back: { screen = .space })
+                case .space: SpaceView(open: { screen = .project($0, focus: $1) })
+                case .project(let id, let focus): ProjectView(projectID: id, focus: focus, back: { screen = .space })
                 }
             }
         }

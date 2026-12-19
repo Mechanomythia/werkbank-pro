@@ -1,3 +1,4 @@
+import Foundation
 import WerkbankProCore
 import XCTest
 
@@ -63,5 +64,52 @@ final class SpaceTests: XCTestCase {
             XCTAssertLessThanOrEqual(abs(ci.x) * s + di * s / 2, 720.001)
             XCTAssertLessThanOrEqual(abs(ci.y) * s + di * s / 2, 385.001)
         }
+    }
+}
+
+final class SpaceDotsTests: XCTestCase {
+    private func session(_ id: Int) -> FeedSession {
+        let json = """
+        {"proposalId":\(id),"proposalTitle":"t","agent":"a","role":"builder","status":"working",
+         "activity":"","sessionUrl":"u\(id)","lastSeenAt":1}
+        """
+        return try! JSONDecoder().decode(FeedSession.self, from: Data(json.utf8))
+    }
+
+    func testSatellitesOnTheRingFromTheTopClockwise() {
+        let p = spaceSatellites(count: 4, diameter: 100)
+        XCTAssertEqual(p.count, 4)
+        for q in p { XCTAssertEqual(hypot(q.x, q.y), 50 + spaceDotRing, accuracy: 0.001) }
+        XCTAssertEqual(p[0].x, 0, accuracy: 0.001); XCTAssertEqual(p[0].y, -68, accuracy: 0.001) // top
+        XCTAssertEqual(p[1].x, 68, accuracy: 0.001); XCTAssertEqual(p[1].y, 0, accuracy: 0.001)  // right
+        XCTAssertEqual(p[2].y, 68, accuracy: 0.001)                                              // bottom
+        XCTAssertTrue(spaceSatellites(count: 0, diameter: 100).isEmpty)
+    }
+
+    func testDotsSortedAndCapped() {
+        let few = spaceDots([session(9), session(3), session(5)])
+        XCTAssertEqual(few.shown.map(\.proposalId), [3, 5, 9])
+        XCTAssertEqual(few.more, 0)
+        let eight = spaceDots((1...8).map(session))
+        XCTAssertEqual(eight.shown.count, 8); XCTAssertEqual(eight.more, 0)
+        let many = spaceDots((1...12).reversed().map(session))
+        XCTAssertEqual(many.shown.map(\.proposalId), Array(1...7))
+        XCTAssertEqual(many.more, 5)
+    }
+
+    func testHoverKeepsTheHoveredBubbleOutToItsDots() {
+        let c = [(x: 0.0, y: 0.0), (x: 200.0, y: 0.0)], d = [100.0, 100.0]
+        XCTAssertEqual(spaceHover(at: (x: 10, y: 10), centers: c, diameters: d, current: nil), 0)
+        XCTAssertNil(spaceHover(at: (x: 70, y: 0), centers: c, diameters: d, current: nil))
+        XCTAssertEqual(spaceHover(at: (x: 70, y: 0), centers: c, diameters: d, current: 0), 0)
+        XCTAssertNil(spaceHover(at: (x: 0, y: 95), centers: c, diameters: d, current: 0))
+        XCTAssertEqual(spaceHover(at: (x: 190, y: 0), centers: c, diameters: d, current: nil), 1)
+    }
+
+    func testEllipsized() {
+        XCTAssertEqual(ellipsized("short", to: 40), "short")
+        let cut = ellipsized(String(repeating: "x", count: 50), to: 40)
+        XCTAssertEqual(cut.count, 40)
+        XCTAssertTrue(cut.hasSuffix("…"))
     }
 }

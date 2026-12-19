@@ -111,3 +111,41 @@ public func spaceScale(diameters: [Double], centers: [(x: Double, y: Double)], f
     }
     return min(1, fieldWidth / 2 / halfW, fieldHeight / 2 / halfH)
 }
+
+// MARK: Session dots around a hovered bubble
+
+/// Gap from a bubble's edge to the center ring of its dots, a dot's diameter, and the most dots shown.
+public let spaceDotRing = 18.0, spaceDotSize = 30.0, spaceDotsMax = 8
+
+/// Dot centers relative to the bubble's center, on a ring `spaceDotRing` outside its edge:
+/// the first at the top, then clockwise (y grows downward, as on screen).
+public func spaceSatellites(count: Int, diameter: Double) -> [(x: Double, y: Double)] {
+    let r = diameter / 2 + spaceDotRing
+    return (0..<count).map { i in
+        let a = 2 * Double.pi * Double(i) / Double(count) - Double.pi / 2
+        return (x: r * cos(a), y: r * sin(a))
+    }
+}
+
+/// The sessions that get a dot, in proposal-number order. Above `max`: the first `max - 1`
+/// and a count for the `+N` dot.
+public func spaceDots(_ sessions: [FeedSession], max: Int = spaceDotsMax) -> (shown: [FeedSession], more: Int) {
+    let sorted = sessions.sorted { $0.proposalId < $1.proposalId }
+    guard sorted.count > max else { return (sorted, 0) }
+    return (Array(sorted.prefix(max - 1)), sorted.count - (max - 1))
+}
+
+/// Which bubble the pointer is over. The bubble already hovered keeps it out to its dots' outer
+/// edge (plus a little slack), so moving from the bubble onto a dot does not drop the dots.
+public func spaceHover(at p: (x: Double, y: Double), centers: [(x: Double, y: Double)], diameters: [Double], current: Int?) -> Int? {
+    func dist(_ i: Int) -> Double { hypot(p.x - centers[i].x, p.y - centers[i].y) }
+    if let i = current, centers.indices.contains(i), dist(i) <= diameters[i] / 2 + spaceDotRing + spaceDotSize / 2 + 4 {
+        return i
+    }
+    return centers.indices.first { dist($0) <= diameters[$0] / 2 }
+}
+
+/// `s` cut to at most `n` characters, the last one an ellipsis when cut.
+public func ellipsized(_ s: String, to n: Int) -> String {
+    s.count <= n ? s : String(s.prefix(n - 1)) + "…"
+}

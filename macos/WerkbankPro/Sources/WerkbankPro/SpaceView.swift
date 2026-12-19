@@ -4,16 +4,24 @@ import WerkbankProCore
 
 /// All apps: one bubble each, sized and placed by what waits on the owner.
 struct SpaceView: View {
-    let open: (String) -> Void
+    /// Opens an app; the second value is a session to bring forward there.
+    let open: (String, String?) -> Void
     @Environment(WerkbankClient.self) private var client
     @State private var projects: [FeedProject] = []
-    @State private var agents: [String: Int] = [:]
+    @State private var sessions: [String: [FeedSession]] = [:]
+    @State private var hidden = HiddenSessions()
     @State private var fetched: [String: Date] = [:]
+    @State private var hovered: String?
     @State private var order = SpaceOrder.needsYou
     @State private var find = ""
     @FocusState private var finding: Bool
 
-    private var apps: [SpaceApp] { projects.map { SpaceApp($0, agents: agents[$0.id] ?? 0) } }
+    private var apps: [SpaceApp] { projects.map { SpaceApp($0, agents: working($0)) } }
+
+    private func working(_ p: FeedProject) -> Int {
+        guard p.activeAgents > 0 else { return 0 }
+        return (sessions[p.id] ?? []).filter { $0.panelState == .working }.count
+    }
     private var ranked: [SpaceApp] { spaceRank(apps, by: order) }
     private var matches: [SpaceApp] {
         let q = find.trimmingCharacters(in: .whitespaces)
@@ -46,23 +54,20 @@ struct SpaceView: View {
     }
 
     private func openFirst() {
-        if let a = matches.first { open(a.id) }
+        if let a = matches.first { open(a.id, nil) }
     }
 
     private func refresh() async {
         guard let feed = try? await client.needsYou() else { return }
-        var counts = agents
-        for p in feed.projects {
-            guard p.activeAgents > 0 else { counts[p.id] = 0; continue }
-            // Sessions are read at most once a minute per project.
-            if let t = fetched[p.id], Date().timeIntervalSince(t) < 60 { continue }
-            fetched[p.id] = Date()
-            if let s = try? await client.sessions(project: p.id) {
-                counts[p.id] = s.filter { $0.panelState == .working }.count
-            }
-        }
-        agents = counts
+        for p in feed.projects where p.activeAgents > 0 { await loadSessions(p.id) }
         projects = feed.projects
+    }
+
+    /// Sessions are read at most once a minute per project: on refresh for apps with agents, on hover for the rest.
+    private func loadSessions(_ id: String) async {
+        if let t = fetched[id], Date().timeIntervalSince(t) < 60 { return }
+        fetched[id] = Date()
+        if let s = try? await client.sessions(project: id) { sessions[id] = s }
     }
 
     private var header: some View {
@@ -107,12 +112,37 @@ struct SpaceView: View {
             let c = spaceLayout(diameters: d)
             let s = spaceScale(diameters: d, centers: c, fieldWidth: geo.size.width, fieldHeight: geo.size.height)
             let shown = Set(matches.map(\.id))
+            let centers: [(x: Double, y: Double)] = c.map { (x: Double(geo.size.width) / 2 + $0.x * s, y: Double(geo.size.height) / 2 + $0.y * s) }
+            let sizes: [Double] = d.map { $0 * s }
+            let over = ranks.firstIndex { $0.id == hovered }
             ZStack {
                 ForEach(Array(ranks.enumerated()), id: \.element.id) { i, a in
-                    Bubble(app: a, d: d[i] * s) { open(a.id) }
+                    Bubble(app: a, d: sizes[i]) { open(a.id, nil) }
                         .opacity(shown.contains(a.id) ? 1 : 0.2)
-                        .position(x: geo.size.width / 2 + c[i].x * s, y: geo.size.height / 2 + c[i].y * s)
+                        .position(x: centers[i].x, y: centers[i].y)
+                        .zIndex(i == over ? 1 : 0)
                 }
+                if let i = over {
+                    let id = ranks[i].id
+                    SessionDots(sessions: hidden.visible(sessions[id] ?? []), diameter: sizes[i]) { open(id, $0) }
+                        .id(id)
+                        .position(x: centers[i].x, y: centers[i].y)
+                        .zIndex(2)
+                }
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
+            .contentShape(Rectangle())
+            .onContinuousHover { phase in
+                switch phase {
+                case .active(let p):
+                    let id = spaceHover(at: (x: Double(p.x), y: Double(p.y)), centers: centers, diameters: sizes, current: over).map { ranks[$0].id }
+                    if id != hovered { hovered = id }
+                case .ended:
+                    hovered = nil
+                }
+            }
+            .onChange(of: hovered) { _, id in
+                if let id { Task { await loadSessions(id) } }
             }
             .animation(.easeInOut(duration: 0.3), value: order)
             .overlay(alignment: .bottomTrailing) { orderControl.padding(Hy.s4) }
