@@ -17,22 +17,48 @@ public struct SpaceApp: Equatable, Identifiable {
     public var agents: Int // sessions working
     public var open: Int   // active proposals
     public var updatedAt: Int64
+    public var color: UInt32? // 0xrrggbb
 
     public init(id: String, name: String, questions: Int = 0, tasks: Int = 0, reviews: Int = 0,
-                agents: Int = 0, open: Int = 0, updatedAt: Int64 = 0) {
+                agents: Int = 0, open: Int = 0, updatedAt: Int64 = 0, color: UInt32? = nil) {
         self.id = id; self.name = name; self.questions = questions; self.tasks = tasks
         self.reviews = reviews; self.agents = agents; self.open = open; self.updatedAt = updatedAt
+        self.color = color
     }
 
     public init(_ p: FeedProject, agents: Int) {
         self.init(id: p.id, name: p.title, questions: p.openQuestions, tasks: p.openTasks, reviews: p.reviews,
-                  agents: agents, open: p.proposals.active, updatedAt: p.updatedAt)
+                  agents: agents, open: p.proposals.active, updatedAt: p.updatedAt, color: parseHexColor(p.color))
     }
 
     /// What waits on the owner.
     public var needs: Int { questions + tasks + reviews }
     public var state: SpaceState { needs > 0 ? .you : agents > 0 ? .now : .off }
     public var score: Int { 3 * needs + agents + open }
+
+    /// The app color for the name on a bubble with this fill, when it has at least 3:1 contrast.
+    public func nameColor(onFill fill: UInt32) -> UInt32? {
+        color.flatMap { contrastRatio($0, fill) >= 3 ? $0 : nil }
+    }
+}
+
+/// `#rrggbb` (any case) as 0xrrggbb; anything else is nil.
+public func parseHexColor(_ s: String?) -> UInt32? {
+    guard let s, s.utf8.count == 7, s.hasPrefix("#"), s.dropFirst().allSatisfy(\.isHexDigit) else { return nil }
+    return UInt32(s.dropFirst(), radix: 16)
+}
+
+/// WCAG contrast ratio of two 0xrrggbb colors, 1 to 21.
+public func contrastRatio(_ a: UInt32, _ b: UInt32) -> Double {
+    func luminance(_ c: UInt32) -> Double {
+        let l = [16, 8, 0].map { shift -> Double in
+            let v = Double((c >> UInt32(shift)) & 0xff) / 255
+            return v <= 0.03928 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]
+    }
+    let (x, y) = (luminance(a), luminance(b))
+    return (max(x, y) + 0.05) / (min(x, y) + 0.05)
 }
 
 /// Rank 0 first. Needs you: score, then newest. Activity: newest. Name: alphabetical.

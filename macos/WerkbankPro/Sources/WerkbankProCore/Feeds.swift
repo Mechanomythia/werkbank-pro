@@ -21,6 +21,7 @@ public struct FeedProject: Codable, Equatable, Identifiable {
     public var reviews: Int
     public var activeAgents: Int
     public var updatedAt: Int64
+    public var color: String? // "#rrggbb"; older werkbank versions omit it
 }
 
 public struct FeedQuestion: Codable, Equatable, Identifiable {

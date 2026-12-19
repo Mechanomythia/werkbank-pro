@@ -52,6 +52,22 @@ final class FeedTests: XCTestCase {
         XCTAssertFalse(n.truncated)
     }
 
+    func testProjectColor() throws {
+        func color(_ field: String) throws -> UInt32? {
+            let json = """
+            {"id":"p","title":"P","url":"u","proposals":{"total":1,"active":1},"openQuestions":0,
+            "openTasks":0,"reviews":0,"activeAgents":0,"updatedAt":1\(field)}
+            """
+            return parseHexColor(try JSONDecoder().decode(FeedProject.self, from: Data(json.utf8)).color)
+        }
+        XCTAssertEqual(try color(##","color":"#5EC4c0""##), 0x5ec4c0)
+        XCTAssertNil(try color(""))
+        XCTAssertNil(try color(##","color":"teal""##))
+        XCTAssertNil(try color(##","color":"#fff""##))
+        XCTAssertNil(try color(##","color":"#+12345""##))
+        XCTAssertNil(try color(##","color":null"##))
+    }
+
     func testSessions() throws {
         let json = """
         {"sessions":[{"proposalId":59,"proposalTitle":"Pro","agent":"claude","role":"builder","status":"working",

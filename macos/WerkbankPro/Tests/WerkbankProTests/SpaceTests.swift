@@ -13,6 +13,16 @@ final class SpaceTests: XCTestCase {
         XCTAssertEqual(app("a", open: 4).state, .off)
     }
 
+    func testContrast() {
+        XCTAssertEqual(contrastRatio(0xffffff, 0x000000), 21, accuracy: 0.001)
+        let light = SpaceApp(id: "a", name: "a", color: 0x5ec4c0), dark = SpaceApp(id: "a", name: "a", color: 0x202020)
+        for fill: UInt32 in [0x0a0e13, 0x10161d] {
+            XCTAssertEqual(light.nameColor(onFill: fill), 0x5ec4c0)
+            XCTAssertNil(dark.nameColor(onFill: fill))
+        }
+        XCTAssertNil(app("a").nameColor(onFill: 0x0a0e13))
+    }
+
     func testScore() {
         XCTAssertEqual(app("a", q: 1, t: 2, r: 3, agents: 4, open: 5).score, 3 * 6 + 4 + 5)
     }
