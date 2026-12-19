@@ -23,6 +23,8 @@ make test                                  # Go release tool
 
 `macos/WerkbankPro/` is the Swift package: `WerkbankProCore` (no UI, tested) and the `WerkbankPro` app. Theme and fonts (Commissioner, Spline Sans Mono, Literata, OFL) come from k10s.
 
+The app icon is drawn in `macos/WerkbankPro/icon/AppIcon.svg`; after editing it, run `node macos/WerkbankPro/icon/render.mjs` (needs Playwright) and commit the regenerated `AppIcon.iconset/`, which `build-app.sh` turns into `AppIcon.icns`.
+
 ## Release
 
 GitHub Actions builds every pull request, and every merge to main is published as a release `v0.1.<run number>`. A manual run (Actions → build → Run workflow with `release_version`) can publish a version of your choosing; GitHub tags `vX.Y.Z`. With the signing secrets present it signs, notarises and publishes the zip plus a Sparkle appcast; the app checks for updates every 6 hours. Secrets and steps: [docs/notarization.md](docs/notarization.md).
