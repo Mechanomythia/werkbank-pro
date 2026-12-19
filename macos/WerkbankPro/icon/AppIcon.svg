@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- werkbank pro app icon (proposal #61). Edit here, then: node macos/WerkbankPro/icon/render.mjs -->
+  <!-- Squircle on macOS's icon grid: 824 x 824, radius 185, Hy.sky with a Hy.neatline border. -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#0a0e13" stroke="#27323f" stroke-width="4"/>
+  <!-- 128 px and up: the hyad five-star mark (SpaceView.swift Logo geometry), centred, with the PRO badge. -->
+  <g id="large">
+    <polyline points="502.4,309.5 658.7,497.9 745.9,718.3 501.1,691.4" fill="none" stroke="#66788c" stroke-width="12.8" stroke-linejoin="round"/>
+    <circle cx="745.9" cy="718.3" r="46.1" fill="#ece7dd"/>
+    <circle cx="658.7" cy="497.9" r="42.3" fill="#ece7dd"/>
+    <circle cx="502.4" cy="309.5" r="50.0" fill="#ece7dd"/>
+    <circle cx="501.1" cy="691.4" r="53.8" fill="#ece7dd"/>
+    <circle cx="301.2" cy="617.1" r="69.2" fill="#ece7dd"/>
+    <!-- PRO badge: Hy.starlight pill, a 12 px Hy.sky ring, "PRO" in Spline Sans Mono 700 as outlines. -->
+    <rect x="522" y="702" width="354" height="174" rx="87" fill="#0a0e13"/>
+    <rect x="534" y="714" width="330" height="150" rx="75" fill="#ece7dd"/>
+    <path transform="translate(601 825.35)" fill="#0a0e13" d="M25.7 -24.15Q24.05 -24.15 22.93 -25.35Q21.8 -26.55 21.8 -28.45L18.35 -34.25L21.8 -37.1H30.4Q34.45 -37.1 37 -38.3Q39.55 -39.5 40.75 -42.08Q41.95 -44.65 41.95 -48.8Q41.95 -52.55 40.65 -54.95Q39.35 -57.35 36.75 -58.48Q34.15 -59.6 30.25 -59.6H21.55L17.25 -72.7Q18.7 -72.7 20.68 -72.7Q22.65 -72.7 24.8 -72.7Q26.95 -72.7 28.85 -72.7Q30.75 -72.7 32.05 -72.7Q44.75 -72.7 51.5 -67.15Q58.25 -61.6 58.25 -49.6Q58.25 -44.55 56.85 -39.98Q55.45 -35.4 52.38 -31.82Q49.3 -28.25 44.3 -26.2Q39.3 -24.15 32.15 -24.15ZM6 0V-72.7H21.8V0ZM112.15 0 97.7 -29.45H90.45L87.15 -30.2L88.55 -40.2V-41.8H97.75Q101.6 -41.8 104.03 -43.03Q106.45 -44.25 107.62 -46.53Q108.8 -48.8 108.8 -52Q108.8 -55.65 107.3 -57.45Q105.8 -59.25 103.55 -59.88Q101.3 -60.5 98.95 -60.5L91.3 -60.55L87.7 -66.7L87.1 -72.7Q88.95 -72.7 90.95 -72.7Q92.95 -72.7 95.4 -72.7Q97.85 -72.7 101.05 -72.7Q111.3 -72.7 117.73 -67.4Q124.15 -62.1 124.15 -51.35Q124.15 -47.75 123 -44.28Q121.85 -40.8 119.45 -37.93Q117.05 -35.05 113.28 -33.28Q109.5 -31.5 104.3 -31.3L106.4 -32.1Q108.5 -32.1 110.17 -31.75Q111.85 -31.4 113.15 -30.45Q114.45 -29.5 115.3 -27.75L128.8 0ZM75.55 0V-72.7H91.35V0ZM166 1.5Q157.1 1.5 151.12 -3Q145.15 -7.5 142.15 -16.02Q139.15 -24.55 139.15 -36.75Q139.15 -54.65 145.93 -64.4Q152.7 -74.15 166 -74.15Q179.3 -74.15 186.07 -64.4Q192.85 -54.65 192.85 -36.75Q192.85 -24.55 189.85 -16.02Q186.85 -7.5 180.88 -3Q174.9 1.5 166 1.5ZM166 -13.1Q171.35 -13.1 174.05 -18.83Q176.75 -24.55 176.75 -36.75Q176.75 -48.7 174.05 -54.12Q171.35 -59.55 166 -59.55Q160.7 -59.55 157.97 -54.12Q155.25 -48.7 155.25 -36.75Q155.25 -24.55 157.97 -18.83Q160.7 -13.1 166 -13.1Z"/>
+  </g>
+  <!-- 16 px (and 16@2x): the mark alone, larger. render.mjs shows this group instead of #large. -->
+  <g id="small" display="none">
+    <polyline points="500.0,258.9 695.4,494.4 804.3,769.9 498.4,736.3" fill="none" stroke="#66788c" stroke-width="16.0" stroke-linejoin="round"/>
+    <circle cx="804.3" cy="769.9" r="57.7" fill="#ece7dd"/>
+    <circle cx="695.4" cy="494.4" r="52.9" fill="#ece7dd"/>
+    <circle cx="500.0" cy="258.9" r="62.5" fill="#ece7dd"/>
+    <circle cx="498.4" cy="736.3" r="67.3" fill="#ece7dd"/>
+    <circle cx="248.5" cy="643.4" r="86.5" fill="#ece7dd"/>
+  </g>
+</svg>
