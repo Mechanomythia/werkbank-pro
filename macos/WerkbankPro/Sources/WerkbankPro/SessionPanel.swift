@@ -62,8 +62,12 @@ struct EdgeLabel: View {
     }
 }
 
+/// How far a small panel zooms the claude.ai page out, so the conversation fits (proposal #62).
+let smallPanelZoom: CGFloat = 0.65
+
 /// One Claude session: header, then the claude.ai page as a pooled web view.
-/// Clicking the web view of a small panel brings it forward (`bringForward`).
+/// A small panel (it has `bringForward`) shows the page at `smallPanelZoom`; scrolling
+/// reaches the page and a click brings the panel forward.
 struct SessionPanel: View {
     let session: FeedSession
     var showsWeb = true
@@ -98,10 +102,8 @@ struct SessionPanel: View {
             ZStack {
                 Color(hex: 0x1c1c1c)
                 if showsWeb, let url = URL(string: session.sessionUrl) {
-                    WebHost(key: "session/\(session.sessionUrl)", url: url)
-                    if let bringForward {
-                        Color.clear.contentShape(Rectangle()).onTapGesture(perform: bringForward)
-                    }
+                    WebHost(key: "session/\(session.sessionUrl)", url: url,
+                            zoom: bringForward == nil ? 1 : smallPanelZoom, onClick: bringForward)
                 }
             }
         }

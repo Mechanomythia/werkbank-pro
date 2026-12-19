@@ -58,11 +58,51 @@ final class LinkDelegate: NSObject, WKNavigationDelegate, WKUIDelegate {
     }
 }
 
-/// Shows the pooled web view for `key` in SwiftUI.
+/// Shows the pooled web view for `key` in SwiftUI, at `zoom`. With `onClick`, a click
+/// runs it instead of reaching the page, while scrolling still reaches the page.
 struct WebHost: NSViewRepresentable {
     let key: String
     let url: URL
+    var zoom: CGFloat = 1
+    var onClick: (() -> Void)? = nil
 
-    func makeNSView(context: Context) -> WKWebView { WebPool.shared.view(key, url: url) }
-    func updateNSView(_ nsView: WKWebView, context: Context) {}
+    func makeCoordinator() -> ClickCatcher { ClickCatcher() }
+
+    func makeNSView(context: Context) -> WKWebView {
+        let v = WebPool.shared.view(key, url: url)
+        updateNSView(v, context: context)
+        return v
+    }
+
+    func updateNSView(_ nsView: WKWebView, context: Context) {
+        if nsView.pageZoom != zoom { nsView.pageZoom = zoom }
+        context.coordinator.attach(to: nsView, action: onClick)
+    }
+
+    static func dismantleNSView(_ nsView: WKWebView, coordinator: ClickCatcher) {
+        coordinator.attach(to: nsView, action: nil)
+    }
+}
+
+/// One host's click recognizer on a pooled web view. The view is shared between a small
+/// and an enlarged panel, so each host adds and removes only its own recognizer.
+@MainActor
+final class ClickCatcher: NSObject {
+    private var recognizer: NSClickGestureRecognizer?
+    private var action: (() -> Void)?
+
+    func attach(to view: NSView, action: (() -> Void)?) {
+        self.action = action
+        if action == nil {
+            if let r = recognizer { r.view?.removeGestureRecognizer(r) }
+            recognizer = nil
+        } else if recognizer == nil {
+            let r = NSClickGestureRecognizer(target: self, action: #selector(clicked))
+            r.delaysPrimaryMouseButtonEvents = true // the click does not also land in the page
+            view.addGestureRecognizer(r)
+            recognizer = r
+        }
+    }
+
+    @objc private func clicked() { action?() }
 }
