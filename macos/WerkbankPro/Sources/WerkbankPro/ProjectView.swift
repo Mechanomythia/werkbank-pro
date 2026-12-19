@@ -52,6 +52,7 @@ struct ProjectView: View {
     private var topBar: some View {
         HStack(spacing: Hy.s4) {
             Button("All apps", action: back).buttonStyle(HyButton(kind: .secondary, small: true))
+            if let c = parseHexColor(project?.color) { ColorDot(hex: c) }
             Text(title).font(Hy.mono(15, 500)).foregroundStyle(Hy.starlight)
             Spacer()
             let working = sessions.filter { $0.panelState == .working }.count
