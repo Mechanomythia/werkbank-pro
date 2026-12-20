@@ -13,6 +13,8 @@ struct SpaceView: View {
     @State private var fetched: [String: Date] = [:]
     @State private var hovered: String?
     @State private var order = SpaceOrder.needsYou
+    /// The time bubbles fade against: set on every refresh, so they fade without anything else changing.
+    @State private var clock = Date()
     @State private var find = ""
     @FocusState private var finding: Bool
 
@@ -22,7 +24,8 @@ struct SpaceView: View {
         guard p.activeAgents > 0 else { return 0 }
         return (sessions[p.id] ?? []).filter { $0.panelState == .working }.count
     }
-    private var ranked: [SpaceApp] { spaceRank(apps, by: order) }
+    private var now: Int64 { Int64(clock.timeIntervalSince1970 * 1000) }
+    private var ranked: [SpaceApp] { spaceRank(apps, by: order, now: now) }
     private var matches: [SpaceApp] {
         let q = find.trimmingCharacters(in: .whitespaces)
         return q.isEmpty ? ranked : ranked.filter { $0.name.localizedCaseInsensitiveContains(q) }
@@ -61,6 +64,7 @@ struct SpaceView: View {
         guard let feed = try? await client.needsYou() else { return }
         for p in feed.projects where p.activeAgents > 0 { await loadSessions(p.id) }
         projects = feed.projects
+        clock = Date()
     }
 
     /// Sessions are read at most once a minute per project: on refresh for apps with agents, on hover for the rest.
@@ -108,7 +112,7 @@ struct SpaceView: View {
     private var field: some View {
         GeometryReader { geo in
             let ranks = ranked
-            let d = spaceDiameters(count: ranks.count)
+            let d = zip(spaceDiameters(count: ranks.count), ranks).map { $0 * spaceFadeScale($1.fade(now: now)) }
             let c = spaceLayout(diameters: d)
             let s = spaceScale(diameters: d, centers: c, fieldWidth: geo.size.width, fieldHeight: geo.size.height)
             let shown = Set(matches.map(\.id))
@@ -117,7 +121,7 @@ struct SpaceView: View {
             let over = ranks.firstIndex { $0.id == hovered }
             ZStack {
                 ForEach(Array(ranks.enumerated()), id: \.element.id) { i, a in
-                    Bubble(app: a, d: sizes[i]) { open(a.id, nil) }
+                    Bubble(app: a, d: sizes[i], now: now) { open(a.id, nil) }
                         .opacity(shown.contains(a.id) ? 1 : 0.2)
                         .position(x: centers[i].x, y: centers[i].y)
                         .zIndex(i == over ? 1 : 0)
@@ -145,6 +149,7 @@ struct SpaceView: View {
                 if let id { Task { await loadSessions(id) } }
             }
             .animation(.easeInOut(duration: 0.3), value: order)
+            .animation(.easeInOut(duration: 0.3), value: clock)
             .overlay(alignment: .bottomTrailing) { orderControl.padding(Hy.s4) }
         }
     }
@@ -176,7 +181,7 @@ struct SpaceView: View {
             HStack(spacing: Hy.s2) { SpaceMark(state: .now); Text("agents working") }
             HStack(spacing: Hy.s2) { SpaceMark(state: .off); Text("quiet") }
             Spacer()
-            Text("Bigger and closer to the middle: more waits on you")
+            Text("Bigger and closer to the middle: more waits on you. Fainter and further out: quiet for days")
         }
         .font(Hy.ui(12))
         .foregroundStyle(Hy.dust)

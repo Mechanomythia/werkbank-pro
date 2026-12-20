@@ -30,9 +30,41 @@ final class SpaceTests: XCTestCase {
 
     func testRanking() {
         let a = app("b", q: 1, at: 5), b = app("a", agents: 2, at: 9), c = app("C", q: 1, at: 7)
-        XCTAssertEqual(spaceRank([a, b, c], by: .needsYou).map(\.id), ["C", "b", "a"])
-        XCTAssertEqual(spaceRank([a, b, c], by: .activity).map(\.id), ["a", "C", "b"])
-        XCTAssertEqual(spaceRank([a, b, c], by: .name).map(\.id), ["a", "b", "C"])
+        XCTAssertEqual(spaceRank([a, b, c], by: .needsYou, now: 10).map(\.id), ["C", "b", "a"])
+        XCTAssertEqual(spaceRank([a, b, c], by: .activity, now: 10).map(\.id), ["a", "C", "b"])
+        XCTAssertEqual(spaceRank([a, b, c], by: .name, now: 10).map(\.id), ["a", "b", "C"])
+    }
+
+    func testFade() {
+        let day = spaceDayMs
+        XCTAssertEqual(spaceFade(ageMs: 0), 1)
+        XCTAssertEqual(spaceFade(ageMs: day), 1)
+        XCTAssertEqual(spaceFade(ageMs: day * 15 / 2), 0.5, accuracy: 0.0001)
+        XCTAssertEqual(spaceFade(ageMs: 14 * day), 0)
+        XCTAssertEqual(spaceFade(ageMs: 30 * day), 0)
+        XCTAssertEqual(spaceFade(ageMs: -day), 1) // the future
+        XCTAssertEqual(app("a", q: 1).fade(now: 30 * day), 1) // unknown updatedAt
+        XCTAssertEqual(app("a", agents: 1, at: 1).fade(now: 30 * day), 1) // working
+        XCTAssertEqual(app("a", q: 1, at: 1).fade(now: 30 * day), 0)
+        XCTAssertEqual(app("a", at: 1).quietDays(now: 3 * day + 2), 3)
+    }
+
+    func testFadeScaleAndOpacity() {
+        XCTAssertEqual(spaceFadeScale(1), 1); XCTAssertEqual(spaceFadeOpacity(1), 1)
+        XCTAssertEqual(spaceFadeScale(0), 0.6, accuracy: 0.0001)
+        XCTAssertEqual(spaceFadeOpacity(0), 0.4, accuracy: 0.0001)
+    }
+
+    func testOldAppsRankLower() {
+        let day = spaceDayMs, now = 100 * day
+        let old = app("old", q: 5, at: now - 20 * day), fresh = app("fresh", q: 1, at: now - day / 2)
+        XCTAssertEqual(spaceRank([old, fresh], by: .needsYou, now: now).map(\.id), ["fresh", "old"])
+        // Working apps (state .now) never drop, however old their last activity.
+        let busy = app("busy", agents: 5, at: now - 20 * day)
+        XCTAssertEqual(spaceRank([fresh, busy], by: .needsYou, now: now).map(\.id), ["busy", "fresh"])
+        // Fully faded apps order newest first.
+        let older = app("older", q: 9, at: now - 30 * day)
+        XCTAssertEqual(spaceRank([older, old], by: .needsYou, now: now).map(\.id), ["old", "older"])
     }
 
     func testDiameters() {

@@ -36,6 +36,14 @@ public struct SpaceApp: Equatable, Identifiable {
     public var state: SpaceState { needs > 0 ? .you : agents > 0 ? .now : .off }
     public var score: Int { 3 * needs + agents + open }
 
+    /// How fresh the app is at `now` (ms): `spaceFade` of its age; an app with agents working is always 1.
+    public func fade(now: Int64) -> Double {
+        state == .now || updatedAt <= 0 ? 1 : spaceFade(ageMs: now - updatedAt)
+    }
+
+    /// Whole days since the last activity at `now` (ms).
+    public func quietDays(now: Int64) -> Int { Int(max(0, now - updatedAt) / spaceDayMs) }
+
     /// The app color for the name on a bubble with this fill, when it has at least 3:1 contrast.
     public func nameColor(onFill fill: UInt32) -> UInt32? {
         color.flatMap { contrastRatio($0, fill) >= 3 ? $0 : nil }
@@ -61,12 +69,32 @@ public func contrastRatio(_ a: UInt32, _ b: UInt32) -> Double {
     return (max(x, y) + 0.05) / (min(x, y) + 0.05)
 }
 
-/// Rank 0 first. Needs you: score, then newest. Activity: newest. Name: alphabetical.
-public func spaceRank(_ apps: [SpaceApp], by order: SpaceOrder) -> [SpaceApp] {
+// MARK: Fading with age
+
+public let spaceDayMs: Int64 = 86_400_000
+/// A bubble is fresh up to `spaceFadeStart`, fully faded from `spaceFadeEnd` (ms of quiet).
+public let spaceFadeStart = spaceDayMs, spaceFadeEnd = 14 * spaceDayMs
+/// A fully faded bubble's share of its rank size, and its opacity.
+public let spaceFadeMinScale = 0.6, spaceFadeMinOpacity = 0.4
+
+/// 1 up to `spaceFadeStart`, linearly down to 0 at `spaceFadeEnd`, 0 after. A negative age (the future) is 1.
+public func spaceFade(ageMs: Int64) -> Double {
+    if ageMs <= spaceFadeStart { return 1 }
+    if ageMs >= spaceFadeEnd { return 0 }
+    return 1 - Double(ageMs - spaceFadeStart) / Double(spaceFadeEnd - spaceFadeStart)
+}
+
+/// Diameter factor and opacity for a fade `f`.
+public func spaceFadeScale(_ f: Double) -> Double { spaceFadeMinScale + (1 - spaceFadeMinScale) * f }
+public func spaceFadeOpacity(_ f: Double) -> Double { spaceFadeMinOpacity + (1 - spaceFadeMinOpacity) * f }
+
+/// Rank 0 first. Needs you: score weighted by freshness at `now` (ms), then newest. Activity: newest. Name: alphabetical.
+public func spaceRank(_ apps: [SpaceApp], by order: SpaceOrder, now: Int64) -> [SpaceApp] {
     apps.sorted { a, b in
         switch order {
         case .needsYou:
-            if a.score != b.score { return a.score > b.score }
+            let (x, y) = (Double(a.score) * a.fade(now: now), Double(b.score) * b.fade(now: now))
+            if x != y { return x > y }
             return a.updatedAt > b.updatedAt
         case .activity:
             return a.updatedAt > b.updatedAt
