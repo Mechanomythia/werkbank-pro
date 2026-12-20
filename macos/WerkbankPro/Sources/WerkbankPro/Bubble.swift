@@ -38,10 +38,11 @@ struct ColorDot: View {
     }
 }
 
-/// One app: a disc whose fill and ring say what it needs.
+/// One app: a disc whose fill and ring say what it needs, dimmer the longer the app is quiet (full under the pointer).
 struct Bubble: View {
     let app: SpaceApp
     let d: CGFloat
+    let now: Int64
     let action: () -> Void
     @State private var hovering = false
 
@@ -55,6 +56,13 @@ struct Bubble: View {
         case .now: hovering ? Hy.skyHigh : Hy.skyRaised
         case .off: hovering ? Hy.skyHigh : .clear
         }
+    }
+
+    private var fade: Double { app.fade(now: now) }
+    private var quietText: String {
+        guard fade < 1 else { return "" }
+        let n = app.quietDays(now: now)
+        return ", quiet for \(n) day\(n == 1 ? "" : "s")"
     }
 
     private var textColor: Color { app.state == .you ? Hy.onStarlight : app.state == .now ? Hy.starlight : Hy.dust }
@@ -104,9 +112,10 @@ struct Bubble: View {
             .contentShape(Circle())
         }
         .buttonStyle(.plain)
+        .opacity(hovering ? 1 : spaceFadeOpacity(fade))
         .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.12), value: hovering)
-        .accessibilityLabel("\(app.name): \(app.agents) agents working, \(app.needs) waiting on you, \(app.open) open")
+        .accessibilityLabel("\(app.name): \(app.agents) agents working, \(app.needs) waiting on you, \(app.open) open\(quietText)")
     }
 }
 
