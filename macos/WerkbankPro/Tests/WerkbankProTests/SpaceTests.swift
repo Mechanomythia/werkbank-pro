@@ -59,8 +59,8 @@ final class SpaceTests: XCTestCase {
         let day = spaceDayMs, now = 100 * day
         let old = app("old", q: 5, at: now - 20 * day), fresh = app("fresh", q: 1, at: now - day / 2)
         XCTAssertEqual(spaceRank([old, fresh], by: .needsYou, now: now).map(\.id), ["fresh", "old"])
-        // Working apps never drop, however old their last activity.
-        let busy = app("busy", q: 5, agents: 1, at: now - 20 * day)
+        // Working apps (state .now) never drop, however old their last activity.
+        let busy = app("busy", agents: 5, at: now - 20 * day)
         XCTAssertEqual(spaceRank([fresh, busy], by: .needsYou, now: now).map(\.id), ["busy", "fresh"])
         // Fully faded apps order newest first.
         let older = app("older", q: 9, at: now - 30 * day)
