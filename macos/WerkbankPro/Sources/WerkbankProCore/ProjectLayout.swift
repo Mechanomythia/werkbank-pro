@@ -3,7 +3,7 @@ import Foundation
 /// The sizes inside an app (proposal #66): the werkbank page fills the window but for a
 /// 40 px peek strip, and the sessions sit below it, reached by scrolling down.
 /// `size` is the main area between the top bar and the footer.
-public struct ProjectLayout: Equatable {
+public struct ProjectLayout {
     public static let gutter: CGFloat = 16
     public static let topSpace: CGFloat = 20
     public static let strip: CGFloat = 40
