@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import WebKit
 import WerkbankProCore
 
 /// Inside an app: the werkbank page on top, each open Claude session below on an edge.
@@ -14,9 +15,13 @@ struct ProjectView: View {
     @State private var sessions: [FeedSession] = []
     @State private var hidden = HiddenSessions()
     @State private var focused: String?
+    /// The page the werkbank view shows now; it follows the view's navigation.
+    @State private var shownURL: URL?
 
     private var shown: [FeedSession] { hidden.visible(sessions) }
     private var pageURL: URL { URL(string: "https://werkbank.hyad.app/p/\(projectID)")! }
+    private var webKey: String { "project/\(projectID)" }
+    private var werkbankView: WKWebView { WebPool.shared.view(webKey, url: pageURL) }
     private var title: String { project?.title ?? projectID }
 
     var body: some View {
@@ -123,14 +128,15 @@ struct ProjectView: View {
                             }
                             .stroke(state.edgeColor, style: StrokeStyle(lineWidth: state.edgeWidth,
                                                                         dash: state == .quiet ? [4, 4] : []))
-                            EdgeLabel(session: s).position(x: (x0 + x1) / 2, y: edgeH / 2)
+                            EdgeLabel(session: s, open: { openProposal(s) }).position(x: (x0 + x1) / 2, y: edgeH / 2)
                         }
                     }
                     .frame(width: contentW, height: edgeH)
                     HStack(spacing: pitch - panelW) {
                         ForEach(shown, id: \.sessionUrl) { s in
                             SessionPanel(session: s, showsWeb: focused != s.sessionUrl,
-                                         bringForward: { focused = s.sessionUrl }, close: { close(s) })
+                                         bringForward: { focused = s.sessionUrl },
+                                         openProposal: { openProposal(s) }, close: { close(s) })
                                 .frame(width: panelW, height: panelH)
                         }
                     }
@@ -141,10 +147,16 @@ struct ProjectView: View {
             }
             if let s = shown.first(where: { $0.sessionUrl == focused }) {
                 Color.black.opacity(0.5).onTapGesture { focused = nil }
-                SessionPanel(session: s, close: { close(s) })
+                SessionPanel(session: s, openProposal: { openProposal(s) }, close: { close(s) })
                     .frame(width: size.width * 0.8, height: size.height * 0.9)
             }
         }
+    }
+
+    /// Loads the session's proposal in the werkbank view and puts a brought-forward session back.
+    private func openProposal(_ s: FeedSession) {
+        focused = nil
+        werkbankView.load(URLRequest(url: proposalURL(project: projectID, proposal: s.proposalId)))
     }
 
     private func close(_ s: FeedSession) {
@@ -155,11 +167,11 @@ struct ProjectView: View {
     private var werkbankPanel: some View {
         VStack(spacing: 0) {
             HStack(spacing: Hy.s3) {
-                Text("werkbank.hyad.app/p/\(projectID)").font(Hy.mono(12)).foregroundStyle(Hy.dust).lineLimit(1)
+                Text(address).font(Hy.mono(12)).foregroundStyle(Hy.dust).lineLimit(1)
                 Spacer()
                 HStack(spacing: 0) {
-                    Button("Reload") { WebPool.shared.view("project/\(projectID)", url: pageURL).reload() }
-                    Button("Open in browser") { NSWorkspace.shared.open(pageURL) }
+                    Button("Reload") { werkbankView.reload() }
+                    Button("Open in browser") { NSWorkspace.shared.open(shownURL ?? pageURL) }
                 }
                 .buttonStyle(HyButton(kind: .quiet, small: true))
             }
@@ -167,10 +179,17 @@ struct ProjectView: View {
             .frame(height: 36)
             .background(Hy.skyRaised)
             Neatline()
-            WebHost(key: "project/\(projectID)", url: pageURL)
+            WebHost(key: webKey, url: pageURL)
         }
         .background(Hy.sky)
         .overlay(Rectangle().strokeBorder(Hy.neatlineStrong, lineWidth: 1))
         .clipped()
+        .onReceive(werkbankView.publisher(for: \.url)) { shownURL = $0 }
+    }
+
+    /// The address line: the werkbank view's current URL without the scheme.
+    private var address: String {
+        let u = shownURL ?? pageURL
+        return (u.host ?? "") + u.path + (u.query.map { "?\($0)" } ?? "")
     }
 }
