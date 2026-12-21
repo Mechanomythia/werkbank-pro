@@ -7,17 +7,17 @@ struct SpaceView: View {
     /// Opens an app; the second value is a session to bring forward there.
     let open: (String, String?) -> Void
     @Environment(WerkbankClient.self) private var client
-    @State private var projects: [FeedProject] = []
-    @State private var sessions: [String: [FeedSession]] = [:]
+    /// Projects, sessions and the fade clock live here, so a return to this screen draws at once.
+    @Environment(SpaceCache.self) private var cache
     @State private var hidden = HiddenSessions()
-    @State private var fetched: [String: Date] = [:]
     @State private var hovered: String?
     @State private var order = SpaceOrder.needsYou
-    /// The time bubbles fade against: set on every refresh, so they fade without anything else changing.
-    @State private var clock = Date()
     @State private var find = ""
     @FocusState private var finding: Bool
 
+    private var projects: [FeedProject] { cache.projects }
+    private var sessions: [String: [FeedSession]] { cache.sessions }
+    private var clock: Date { cache.clock }
     private var apps: [SpaceApp] { projects.map { SpaceApp($0, agents: working($0)) } }
 
     private func working(_ p: FeedProject) -> Int {
@@ -46,9 +46,12 @@ struct SpaceView: View {
             Button("") { openFirst() }.keyboardShortcut(.return, modifiers: []).hidden()
         }
         .task {
+            // Back within 10 s of the last refresh: the cached bubbles stand, the loop takes over.
+            if !cache.isFresh() { await refresh() }
             while !Task.isCancelled {
-                await refresh()
                 try? await Task.sleep(for: .seconds(60))
+                if Task.isCancelled { break }
+                await refresh()
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
@@ -60,18 +63,18 @@ struct SpaceView: View {
         if let a = matches.first { open(a.id, nil) }
     }
 
+    /// Bubbles first, as soon as the feed answers; then the sessions of apps with agents, then the file.
     private func refresh() async {
         guard let feed = try? await client.needsYou() else { return }
+        cache.setProjects(feed.projects)
         for p in feed.projects where p.activeAgents > 0 { await loadSessions(p.id) }
-        projects = feed.projects
-        clock = Date()
+        cache.save()
     }
 
     /// Sessions are read at most once a minute per project: on refresh for apps with agents, on hover for the rest.
     private func loadSessions(_ id: String) async {
-        if let t = fetched[id], Date().timeIntervalSince(t) < 60 { return }
-        fetched[id] = Date()
-        if let s = try? await client.sessions(project: id) { sessions[id] = s }
+        guard cache.shouldFetchSessions(id) else { return }
+        if let s = try? await client.sessions(project: id) { cache.setSessions(s, for: id) }
     }
 
     private var header: some View {

@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import WebKit
+import WerkbankProCore
 
 enum Screen: Equatable {
     case space
@@ -9,6 +10,7 @@ enum Screen: Equatable {
 
 struct RootView: View {
     @Environment(WerkbankClient.self) private var client
+    @Environment(SpaceCache.self) private var cache
     @State private var screen = Screen.space
     @State private var signingIn = false
     @State private var signInError: String?
@@ -17,7 +19,7 @@ struct RootView: View {
     var body: some View {
         Group {
             switch client.state {
-            case .unknown:
+            case .unknown where cache.projects.isEmpty:
                 ProgressView()
             case .signedOut:
                 // One button: hyad's sign-in runs in the system browser sheet, never in a page here.
@@ -35,7 +37,8 @@ struct RootView: View {
                         Text(e).font(Hy.ui(13)).foregroundStyle(Hy.classM)
                     }
                 }
-            case .signedIn:
+            case .unknown, .signedIn:
+                // Unknown with a saved cache: the last bubbles show while the first refresh confirms the sign-in.
                 switch screen {
                 case .space: SpaceView(open: { screen = .project($0, focus: $1) })
                 case .project(let id, let focus): ProjectView(projectID: id, focus: focus, back: { screen = .space })
@@ -44,7 +47,10 @@ struct RootView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Hy.sky)
-        .task { if client.state == .unknown { _ = try? await client.needsYou() } }
+        .task { if client.state == .unknown && cache.projects.isEmpty { _ = try? await client.needsYou() } }
+        .onChange(of: client.state) { _, state in
+            if state == .signedOut { cache.clear(); screen = .space }
+        }
     }
 
     /// System sheet, then hyad's handoff link in the client's hidden webview; its cookie is the session.
