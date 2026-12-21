@@ -79,3 +79,16 @@ public enum SessionState: Equatable {
         }
     }
 }
+
+/// GET /api/chat-threads?project=<pid>: newest first, archived left out. 404 on an older werkbank.
+public struct ChatThreadsFeed: Codable, Equatable {
+    public var threads: [FeedThread]
+}
+
+public struct FeedThread: Codable, Equatable, Identifiable {
+    public var id: Int // 0 is General
+    public var title: String
+    public var proposalId: Int?
+    public var lastSeq: Int
+    public var updatedAt: Int64
+}

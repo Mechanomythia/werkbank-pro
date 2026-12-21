@@ -40,6 +40,15 @@ final class WerkbankClient {
         return try JSONDecoder().decode(SessionsFeed.self, from: try await get(path)).sessions
     }
 
+    /// Throws ClientError.http(404) on a werkbank without the feed.
+    func chatThreads(project: String) async throws -> [FeedThread] {
+        var c = URLComponents()
+        c.path = "/api/chat-threads"
+        c.queryItems = [URLQueryItem(name: "project", value: project)]
+        let path = c.string ?? "/api/chat-threads"
+        return try JSONDecoder().decode(ChatThreadsFeed.self, from: try await get(path)).threads
+    }
+
     /// Loads hyad's one-time handoff link in the hidden view, which sets werkbank's
     /// session cookie, then reads the feed once so the state becomes signed in.
     func signIn(handoff url: URL) async throws {
