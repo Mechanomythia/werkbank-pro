@@ -14,19 +14,23 @@ final class WebPool {
 
     private var views: [String: WKWebView] = [:]
     private let delegate = LinkDelegate()
+    private var owned: [String: LinkDelegate] = [:]
 
     /// The view for `key` if it was made already.
     func existing(_ key: String) -> WKWebView? { views[key] }
 
-    /// The view for `key`; created and loaded with `url` on first use.
-    func view(_ key: String, url: URL) -> WKWebView {
+    /// The view for `key`; created and loaded with `url` on first use. `makeDelegate` replaces
+    /// the link policy for this view (kept alive here, as a web view holds its delegate weakly).
+    func view(_ key: String, url: URL, makeDelegate: (() -> LinkDelegate)? = nil) -> WKWebView {
         if let v = views[key] { return v }
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .default()
         let v = WKWebView(frame: .zero, configuration: config)
         v.customUserAgent = Self.userAgent
-        v.navigationDelegate = delegate
-        v.uiDelegate = delegate
+        let d = makeDelegate?() ?? delegate
+        owned[key] = d
+        v.navigationDelegate = d
+        v.uiDelegate = d
         v.load(URLRequest(url: url))
         views[key] = v
         return v
@@ -36,7 +40,7 @@ final class WebPool {
 /// The link policy as navigation delegate: allowed hosts load inside, everything else
 /// and every new-window request goes to the default browser.
 @MainActor
-final class LinkDelegate: NSObject, WKNavigationDelegate, WKUIDelegate {
+class LinkDelegate: NSObject, WKNavigationDelegate, WKUIDelegate {
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard navigationAction.targetFrame?.isMainFrame ?? false, let url = navigationAction.request.url else {
@@ -58,18 +62,51 @@ final class LinkDelegate: NSObject, WKNavigationDelegate, WKUIDelegate {
     }
 }
 
+/// The chat view's link policy: a main-frame link to one of the project's proposal pages is
+/// not loaded; `openProposal` gets its number. Every other link follows LinkDelegate.
+final class ChatLinkDelegate: LinkDelegate {
+    private let project: String
+    private let openProposal: (Int) -> Void
+
+    init(project: String, openProposal: @escaping (Int) -> Void) {
+        self.project = project
+        self.openProposal = openProposal
+    }
+
+    override func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+                          decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        if navigationAction.targetFrame?.isMainFrame ?? false, let url = navigationAction.request.url,
+           let n = proposalNumber(in: url, project: project) {
+            decisionHandler(.cancel)
+            openProposal(n)
+        } else {
+            super.webView(webView, decidePolicyFor: navigationAction, decisionHandler: decisionHandler)
+        }
+    }
+
+    override func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
+                          for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+        if let url = navigationAction.request.url, let n = proposalNumber(in: url, project: project) {
+            openProposal(n)
+            return nil
+        }
+        return super.webView(webView, createWebViewWith: configuration, for: navigationAction, windowFeatures: windowFeatures)
+    }
+}
+
 /// Shows the pooled web view for `key` in SwiftUI, at `zoom`. With `onClick`, a click
 /// runs it instead of reaching the page, while scrolling still reaches the page.
 struct WebHost: NSViewRepresentable {
     let key: String
     let url: URL
     var zoom: CGFloat = 1
+    var makeDelegate: (() -> LinkDelegate)? = nil
     var onClick: (() -> Void)? = nil
 
     func makeCoordinator() -> ClickCatcher { ClickCatcher() }
 
     func makeNSView(context: Context) -> WKWebView {
-        let v = WebPool.shared.view(key, url: url)
+        let v = WebPool.shared.view(key, url: url, makeDelegate: makeDelegate)
         updateNSView(v, context: context)
         return v
     }
