@@ -23,6 +23,8 @@ final class ProposalNumberTests: XCTestCase {
         XCTAssertEqual(n("https://werkbank.hyad.app/p/k10s/68"), 68)
         XCTAssertEqual(n("https://WERKBANK.hyad.app/p/k10s/7?x=1#top"), 7)
         XCTAssertEqual(n(proposalURL(project: "k10s", proposal: 12).absoluteString), 12)
+        // URL.path drops a trailing slash; werkbank serves the same proposal page there.
+        XCTAssertEqual(n("https://werkbank.hyad.app/p/k10s/68/"), 68)
     }
 
     func testNotAProposalPage() {
@@ -36,7 +38,6 @@ final class ProposalNumberTests: XCTestCase {
         XCTAssertNil(n("https://werkbank.hyad.app/p/k10s/68x"))
         XCTAssertNil(n("https://werkbank.hyad.app/p/k10s/-1"))
         XCTAssertNil(n("https://werkbank.hyad.app/p/k10s/68/chat"))
-        XCTAssertNil(n("https://werkbank.hyad.app/p/k10s/68/"))
         XCTAssertNil(n("https://werkbank.hyad.app/p/k10s/99999999999999999999"))
     }
 }

@@ -10,7 +10,7 @@ public func proposalURL(project: String, proposal: Int) -> URL {
 }
 
 /// n of https://werkbank.hyad.app/p/<project>/<n>: only that host and project, n only digits,
-/// nothing after it but a query or fragment. Anything else is nil.
+/// nothing after it but a trailing slash, a query or a fragment. Anything else is nil.
 public func proposalNumber(in url: URL, project: String) -> Int? {
     guard url.scheme?.lowercased() == "https", url.host?.lowercased() == "werkbank.hyad.app", url.port == nil else { return nil }
     let parts = url.path.split(separator: "/", omittingEmptySubsequences: false)
